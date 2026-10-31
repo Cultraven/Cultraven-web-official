@@ -34,12 +34,12 @@
       },
       {
         "heading": "Payments",
-        "body": "- **Cash on Delivery (COD):** available for orders up to ₹5,000 in pincodes we serve. A COD fee of ₹49 is added at checkout. You pay the courier when the order arrives.\n- **Online payment:** UPI, cards and net banking through Razorpay, whenever online payments are switched on. We never see or store your card details. Razorpay handles them.\n- If money is taken from your account but you see no order, please wait a few minutes and then contact us before paying again, so you are not charged twice.\n- The total shown at checkout (items, delivery fee, COD fee, discounts) is the final amount you pay.",
+        "body": "- **Cash on Delivery (COD):** available for orders up to ₹5,000 in pincodes we serve. A COD fee of ₹29 is added at checkout. You pay the courier when the order arrives.\n- **Online payment:** UPI, cards and net banking through Razorpay, whenever online payments are switched on. We never see or store your card details. Razorpay handles them.\n- If money is taken from your account but you see no order, please wait a few minutes and then contact us before paying again, so you are not charged twice.\n- The total shown at checkout (items, delivery fee, COD fee, discounts) is the final amount you pay.",
         "active": true
       },
       {
         "heading": "Delivery",
-        "body": "We deliver across India. Delivery is free on orders above ₹1,999. Below that, a delivery fee of ₹99 applies. Standard delivery takes 4 to 6 business days after dispatch.\n\nDelivery dates are estimates, not promises. Weather, strikes and courier delays can cause late deliveries. We are not responsible for delays or failed deliveries caused by a wrong or incomplete address. Ownership of the product passes to you when it is delivered. Full details are in our [Shipping policy](/pages/shipping).",
+        "body": "We deliver across India. Delivery is free on orders of ₹999 or more. Below that, a delivery fee of ₹49 applies. Standard delivery takes 4 to 6 business days after dispatch.\n\nDelivery dates are estimates, not promises. Weather, strikes and courier delays can cause late deliveries. We are not responsible for delays or failed deliveries caused by a wrong or incomplete address. Ownership of the product passes to you when it is delivered. Full details are in our [Shipping policy](/pages/shipping).",
         "active": true
       },
       {
@@ -185,12 +185,12 @@
     "eyebrow": "We got you",
     "title": "Shipping",
     "subtitle": "How fast we pack it, how long it takes, and what it costs.",
-    "metaDescription": "CULTRAVEN shipping policy: free delivery above ₹1,999, 4 to 6 day delivery across India, tracking and Cash on Delivery.",
+    "metaDescription": "CULTRAVEN shipping policy: free delivery above ₹999, 4 to 6 day delivery across India, tracking and Cash on Delivery.",
     "updated": "Last updated: October 2026",
     "numbered": false,
     "intro": "",
     "highlights": [
-      { "icon": "🚚", "title": "Free shipping", "subtitle": "On orders above ₹1,999" },
+      { "icon": "🚚", "title": "Free shipping", "subtitle": "On orders of ₹999 or more" },
       { "icon": "⚡", "title": "Standard delivery", "subtitle": "4–6 business days" },
       { "icon": "📦", "title": "Fast packing", "subtitle": "Within 24–48 hours" },
       { "icon": "📍", "title": "Track your order", "subtitle": "Updates by email" }
@@ -206,7 +206,7 @@
       },
       {
         "heading": "Delivery charges",
-        "body": "- **Orders above ₹1,999:** delivery is free.\n- **Orders of ₹1,999 or less:** a flat delivery fee of ₹99.\n- **Cash on Delivery:** an extra ₹49 COD fee applies.\n\nEvery charge is shown at checkout before you place your order. There are no surprise fees later.",
+        "body": "- **Orders of ₹999 or more:** delivery is free.\n- **Orders below ₹999:** a flat delivery fee of ₹49.\n- **Cash on Delivery:** an extra ₹29 COD fee applies.\n\nEvery charge is shown at checkout before you place your order. There are no surprise fees later.",
         "active": true
       },
       {
@@ -226,7 +226,7 @@
       },
       {
         "heading": "Cash on Delivery",
-        "body": "COD is available on orders up to ₹5,000 in the pincodes we serve. A ₹49 COD fee is added at checkout. You pay the courier when your parcel arrives. Please keep your phone on, because the courier may call you before delivery.",
+        "body": "COD is available on orders up to ₹5,000 in the pincodes we serve. A ₹29 COD fee is added at checkout. You pay the courier when your parcel arrives. Please keep your phone on, because the courier may call you before delivery.",
         "active": true
       },
       {

@@ -27,6 +27,7 @@ import { effectiveSizes, priceForSize, priceRange, discountPercent, lineTotal, t
 import { useWishlisted } from "@/store/wishlist";
 import { toast } from "@/components/common/Toast";
 import { ReadMore } from "@/components/common/ReadMore";
+import { FREE_SHIPPING_LABEL, SHIPPING_FEE_LABEL, COD_FEE_LABEL } from "@/lib/constants";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -52,7 +53,7 @@ export interface RelatedProduct { id: string; title: string; price: number; imag
 
 // Site-wide policy copy (not product data).
 const POLICY_ACCORDIONS = [
-  { id: "shipping", title: "Shipping", body: "Free shipping on orders above ₹1,999. Standard delivery: 4–6 business days. COD available on select pincodes. We ship across India." },
+  { id: "shipping", title: "Shipping", body: `Free shipping on orders of ${FREE_SHIPPING_LABEL} or more (${SHIPPING_FEE_LABEL} delivery fee below that). Standard delivery: 4–6 business days. COD available on select pincodes (${COD_FEE_LABEL} COD fee). We ship across India.` },
   { id: "returns", title: "Returns & Exchanges", body: "Easy 7-day returns. Items must be unworn, unwashed with original tags. Initiate a return from your account dashboard. Exchange for a different size available within 15 days." },
 ];
 
@@ -303,7 +304,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
 
           {/* Trust strip */}
           <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", marginBottom: "1.5rem" }}>
-            {[{ icon: "💵", label: "COD AVAILABLE" }, { icon: "🔄", label: "EASY RETURNS" }, { icon: "🚚", label: "FREE DELIVERY ₹1,999+" }].map((t) => (
+            {[{ icon: "💵", label: "COD AVAILABLE" }, { icon: "🔄", label: "EASY RETURNS" }, { icon: "🚚", label: `FREE DELIVERY ${FREE_SHIPPING_LABEL}+` }].map((t) => (
               <div key={t.label} style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
                 <span style={{ fontSize: "1rem" }}>{t.icon}</span>
                 <span style={{ fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 900, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-navy)" }}>{t.label}</span>

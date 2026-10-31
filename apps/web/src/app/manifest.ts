@@ -3,12 +3,13 @@
  * Lets phones "Add to Home Screen" with the CULTRAVEN icon and brand colours, and is part of a clean Lighthouse / SEO report.
  */
 import type { MetadataRoute } from "next";
+import { FREE_SHIPPING_LABEL } from "@/lib/constants";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "CULTRAVEN",
     short_name: "CULTRAVEN",
-    description: "Oversized t-shirts, hoodies and cargo pants from an Indian streetwear brand. Free delivery above ₹1,999, Cash on Delivery and easy 7-day returns.",
+    description: `Oversized t-shirts, hoodies and cargo pants from an Indian streetwear brand. Free delivery above ${FREE_SHIPPING_LABEL}, Cash on Delivery and easy 7-day returns.`,
     start_url: "/",
     scope: "/",
     display: "standalone",

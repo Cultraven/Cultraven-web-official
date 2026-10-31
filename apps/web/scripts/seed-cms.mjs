@@ -41,7 +41,7 @@ const SECTIONS = {
     enabled: true,
     intervalMs: 4000,
     items: withIds("ann", [
-      { text: "FREE SHIPPING ABOVE ₹1,999", link: "", active: true },
+      { text: "FREE SHIPPING ABOVE ₹999", link: "", active: true },
       { text: "CASH ON DELIVERY AVAILABLE", link: "", active: true },
       { text: "EASY 7-DAY RETURNS", link: "", active: true },
     ]),
@@ -76,7 +76,7 @@ const SECTIONS = {
           ]) },
           { heading: "Explore", items: withIds("navlink-exp", [
             { label: "Best Sellers", href: "/collections/bestsellers", isNew: false },
-            { label: "Under ₹1,999", href: "/collections/sale", isNew: false },
+            { label: "Deals & Offers", href: "/collections/sale", isNew: false },
             { label: "Lookbook", href: "/pages/lookbook", isNew: false },
             { label: "Style Blog", href: "/pages/journal", isNew: false },
           ]) },
@@ -125,7 +125,7 @@ const SECTIONS = {
   },
   "site.trustBadges": {
     items: withIds("trust", [
-      { icon: "shipping", title: "Free Delivery ₹1,999+", subtitle: "Ships across India", active: true },
+      { icon: "shipping", title: "Free Delivery ₹999+", subtitle: "Ships across India", active: true },
       { icon: "returns", title: "Easy 7-Day Returns", subtitle: "No questions asked", active: true },
       { icon: "secure", title: "100% Secure Checkout", subtitle: "UPI · Cards · Net Banking", active: true },
       { icon: "cod", title: "Cash On Delivery", subtitle: "Available across India", active: true },
@@ -176,7 +176,7 @@ const SECTIONS = {
   "home.brandStory": {
     eyebrow: "WHY CULTRAVEN",
     headline: "Premium quality.\nDelivered to your door.",
-    body: "260 GSM heavyweight cotton, pre-washed fits and easy 7-day returns. Free delivery above ₹1,999 and Cash on Delivery available across India.",
+    body: "260 GSM heavyweight cotton, pre-washed fits and easy 7-day returns. Free delivery above ₹999 and Cash on Delivery available across India.",
     ctaLabel: "ABOUT CULTRAVEN",
     ctaHref: "/pages/our-heritage",
     // No stock photo or video: the section shows the plain CULTRAVEN look until the owner adds media in the admin.
@@ -231,7 +231,7 @@ const HERO = {
   altText: "CULTRAVEN — Oversized T-Shirts & Hoodies",
   eyebrow: "",
   headline: "WEAR YOUR DIFFERENCE.",
-  subheadline: "260 GSM heavyweight cotton with premium screen-prints. Free delivery above ₹1,999.",
+  subheadline: "260 GSM heavyweight cotton with premium screen-prints. Free delivery above ₹999.",
   ctaLabel: "SHOP NOW",
   ctaHref: "/collections/new-in",
   objectPosition: "center center",

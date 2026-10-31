@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { supportConfig, whatsappLink, mailtoLink, contactLink, cleanOrderNumber, searchFaqs, matchSubject, telLink, formatPhone, TOPICS, TOPIC_BY_SLUG, POPULAR } from "./support";
+import { FREE_SHIPPING_LABEL } from "./constants";
 
 describe("support config + links", () => {
   it("uses env values when valid, safe defaults otherwise", () => {
@@ -33,7 +34,7 @@ describe("faq content", () => {
     const all = TOPICS.flatMap((t) => t.faqs.map((f) => f.q + " " + f.a)).join(" ");
     expect(all).toContain("7 days");
     expect(all).toContain("₹5,000");
-    expect(all).toContain("₹1,999");
+    expect(all).toContain(FREE_SHIPPING_LABEL);
     expect(all).not.toContain("30 minutes");
   });
 });

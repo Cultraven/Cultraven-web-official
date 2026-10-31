@@ -26,13 +26,14 @@ import { TrendingNow } from "@/components/home/TrendingNow";
 import { CommunitySection } from "@/components/home/CommunitySection";
 import { TrustBadges } from "@/components/home/TrustBadges";
 import { EditorialBanner } from "@/components/home/EditorialBanner";
+import { FREE_SHIPPING_LABEL } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "CULTRAVEN | Buy Oversized T-Shirts, Hoodies & Cargo Pants Online" },
   description:
-    "Shop the latest oversized t-shirts, hoodies, graphic tees and cargo pants at CULTRAVEN. Free delivery above ₹1,999, Cash on Delivery, easy 7-day returns.",
+    `Shop the latest oversized t-shirts, hoodies, graphic tees and cargo pants at CULTRAVEN. Free delivery above ${FREE_SHIPPING_LABEL}, Cash on Delivery, easy 7-day returns.`,
   alternates: { canonical: "/" },
 };
 

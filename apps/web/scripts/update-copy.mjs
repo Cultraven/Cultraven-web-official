@@ -39,7 +39,7 @@ const PAIRS = [
   { from: "Clothes aren't just\nwhat you wear.", to: "Premium quality.\nDelivered to your door.", exact: true, keys: ["home.brandStory"] },
   {
     from: "They're how you move through the world. CULTRAVEN is built for\nthe generation that refuses to be defined by anyone else's rules.",
-    to: "260 GSM heavyweight cotton, pre-washed fits and easy 7-day returns. Free delivery above ₹1,999 and Cash on Delivery available across India.",
+    to: "260 GSM heavyweight cotton, pre-washed fits and easy 7-day returns. Free delivery above ₹999 and Cash on Delivery available across India.",
     exact: true, keys: ["home.brandStory"],
   },
   { from: "EXPLORE THE STORY", to: "ABOUT CULTRAVEN", exact: true, keys: ["home.brandStory"] },
@@ -50,7 +50,7 @@ const PAIRS = [
   { from: "CULTRAVEN DHARMA Collection — Gen-Z Streetwear India", to: "CULTRAVEN DHARMA Collection — Oversized T-Shirts & Hoodies", exact: true },
   {
     from: "DHARMA EP01 — 260 GSM heavyweight cotton. Mythic screen-prints. Built for those who create their own identity.",
-    to: "DHARMA EP01 — 260 GSM heavyweight cotton with premium screen-prints. Free delivery above ₹1,999.", exact: true,
+    to: "DHARMA EP01 — 260 GSM heavyweight cotton with premium screen-prints. Free delivery above ₹999.", exact: true,
   },
   { from: "SHOP THE DROP", to: "SHOP NOW", exact: true },
   // Trending links that pointed at products that do not exist

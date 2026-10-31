@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CategoryClient from "./CategoryClient";
+import { FREE_SHIPPING_LABEL } from "@/lib/constants";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const name = formatTitle(slug);
   return {
     title: name,
-    description: `Shop ${name} online at CULTRAVEN. Free delivery above ₹1,999, Cash on Delivery available and easy 7-day returns.`,
+    description: `Shop ${name} online at CULTRAVEN. Free delivery above ${FREE_SHIPPING_LABEL}, Cash on Delivery available and easy 7-day returns.`,
     alternates: { canonical: `/category/${slug}` },
     openGraph: {
       title: `${name} | CULTRAVEN`,

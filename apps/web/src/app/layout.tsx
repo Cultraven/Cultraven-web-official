@@ -5,6 +5,7 @@ import { ChatWidgetGate } from "@/components/common/ChatWidgetGate";
 import { StoreRehydrator } from "@/components/common/StoreRehydrator";
 import { ToastProvider } from "@/components/common/Toast";
 import { BUSINESS } from "@/lib/business";
+import { FREE_SHIPPING_LABEL } from "@/lib/constants";
 import { getCmsSection } from "@/lib/cms/server";
 import { resolveSocialLinks } from "@/lib/cms/social";
 import { SocialLinksProvider } from "@/components/common/SocialLinksContext";
@@ -80,7 +81,7 @@ export const metadata = {
     template: "%s | CULTRAVEN",
   },
   description:
-    "Shop oversized t-shirts, hoodies and cargo pants online at CULTRAVEN. Free delivery above ₹1,999, Cash on Delivery and easy 7-day returns.",
+    `Shop oversized t-shirts, hoodies and cargo pants online at CULTRAVEN. Free delivery above ${FREE_SHIPPING_LABEL}, Cash on Delivery and easy 7-day returns.`,
   keywords: [
     "buy oversized t-shirts online india",
     "oversized t-shirts india",
@@ -99,7 +100,7 @@ export const metadata = {
     siteName: "CULTRAVEN",
     title: "CULTRAVEN | Oversized T-Shirts, Hoodies & Cargo Pants",
     description:
-      "Shop oversized t-shirts, hoodies and cargo pants online. Free delivery above ₹1,999, Cash on Delivery and easy returns.",
+      `Shop oversized t-shirts, hoodies and cargo pants online. Free delivery above ${FREE_SHIPPING_LABEL}, Cash on Delivery and easy returns.`,
     images: [
       {
         url: "/brand/share",
@@ -114,7 +115,7 @@ export const metadata = {
     site: "@cultraven_",
     title: "CULTRAVEN — Wear Your Difference",
     description:
-      "Oversized t-shirts, hoodies & cargo pants. Free delivery above ₹1,999. Cash on Delivery & easy returns.",
+      `Oversized t-shirts, hoodies & cargo pants. Free delivery above ${FREE_SHIPPING_LABEL}. Cash on Delivery & easy returns.`,
   },
   robots: {
     index: true,

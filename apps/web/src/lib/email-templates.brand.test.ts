@@ -5,12 +5,13 @@ import {
   staffAccountCreatedEmail, deliveryKYCSubmittedEmail, deliveryKYCDecisionEmail, welcomeEmail, passwordResetEmail, passwordChangedEmail, type MailOrder,
 } from "./email-templates";
 import { BUSINESS } from "./business";
+import { FREE_SHIPPING_LABEL, SHIPPING_FEE, COD_FEE } from "./constants";
 
 const SITE = "https://cultraven.com";
 const order: MailOrder = {
   id: "64b0000000000000000abc12", createdAt: new Date(), paymentMethod: "cod", paymentStatus: "pending",
   items: [{ title: "Raven Tee", size: "M", color: "Black", quantity: 1, pricePaise: 149900 }],
-  subtotalPaise: 149900, discountPaise: 0, shippingPaise: 9900, codFeePaise: 4900, totalPaise: 164700,
+  subtotalPaise: 149900, discountPaise: 0, shippingPaise: SHIPPING_FEE, codFeePaise: COD_FEE, totalPaise: 149900 + SHIPPING_FEE + COD_FEE,
   deliveryAddress: { name: "Asha Verma", email: "a@example.com", phone: "9456782310", line1: "12 MG Road", city: "Pune", state: "Maharashtra", pincode: "411001" },
 };
 const sm = { ref: "SP-1A2B3C", name: "Asha", email: "a@example.com", phone: "9456782310", subject: "Help", message: "Please help me with my order today." };
@@ -57,7 +58,7 @@ describe("email header and footer", () => {
     expect(m.html).toContain("mailto:support@cultraven.com");
     for (const path of ["/account/orders", "/help", "/pages/returns", "/pages/shipping"]) expect(m.html).toContain(`href="${SITE}${path}"`);
     expect(m.html).toContain("Free delivery");
-    expect(m.html).toContain("₹1,999");
+    expect(m.html).toContain(FREE_SHIPPING_LABEL);
     expect(m.html).toContain("7-day");
     expect(m.html).toContain("because of your order or account");
   });

@@ -34,7 +34,7 @@ const active: Field = { kind: "boolean", key: "active", label: "Visible on websi
 
 /** Ready-made lines for the top announcement bar. Only the policy ones are standing facts; use the sale lines only while a sale is really running. */
 export const ANNOUNCEMENT_SAMPLES = [
-  "FREE SHIPPING ABOVE ₹1,999",
+  "FREE SHIPPING ABOVE ₹999",
   "CASH ON DELIVERY AVAILABLE",
   "EASY 7-DAY RETURNS",
   "NEW ARRIVALS ARE LIVE",
@@ -243,7 +243,7 @@ export const SECTIONS: SectionDef[] = [
       { kind: "select", key: "tone", label: "Colour", options: ["Navy", "Gold"], default: "Navy" },
       { kind: "number", key: "seconds", label: "Seconds for one full scroll", min: 10, max: 120, default: 40, help: "A bigger number scrolls slower." },
       { kind: "boolean", key: "dismissible", label: "Let visitors close the ribbon (✕ button)", default: true, switch: true, help: "Shows a small ✕ at the right end, like the top bar. A visitor who closes it does not see it again until their next visit (or until you change the messages)." },
-      { kind: "list", key: "items", label: "Messages", itemTitleKey: "text", max: 10, help: "Short words work best, for example NEW DROP, FREE DELIVERY ABOVE ₹1,999, COMING SOON. Hide a message with its switch, or remove it.", fields: [
+      { kind: "list", key: "items", label: "Messages", itemTitleKey: "text", max: 10, help: "Short words work best, for example NEW DROP, FREE DELIVERY ABOVE ₹999, COMING SOON. Hide a message with its switch, or remove it.", fields: [
         { kind: "text", key: "text", label: "Message", required: true, max: 40 },
         active,
       ] },

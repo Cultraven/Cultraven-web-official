@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import CollectionClient from "./CollectionClient";
 import { getCmsSection } from "@/lib/cms/server";
 import { liveItems } from "@/lib/cms/registry";
+import { FREE_SHIPPING_LABEL } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ async function getMeta(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { name, description, image } = await getMeta(slug);
-  const metaDescription = description || `Shop ${name} online at CULTRAVEN. Free delivery above ₹1,999, Cash on Delivery and easy 7-day returns.`;
+  const metaDescription = description || `Shop ${name} online at CULTRAVEN. Free delivery above ${FREE_SHIPPING_LABEL}, Cash on Delivery and easy 7-day returns.`;
   return {
     title: name,
     description: metaDescription,
