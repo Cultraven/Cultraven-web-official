@@ -6,13 +6,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCmsSection } from "@/lib/cms/server";
 import { BRAND_IMAGES, isServableSource } from "@/lib/brand-images";
+import { MEDIA_NAME, mediaInfo, openMedia } from "@/lib/media-store";
 
 export const dynamic = "force-dynamic";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
+/** An image uploaded in the admin (/uploads/<id>.png): read from the database directly instead of making a second web request to ourselves. */
+async function readUploaded(src: string): Promise<{ body: ArrayBuffer; type: string } | null> {
+  const name = src.replace(/^\/uploads\//, "").split("?")[0];
+  if (!src.startsWith("/uploads/") || !MEDIA_NAME.test(name)) return null;
+  const info = await mediaInfo(name);
+  if (!info || !/^image\//.test(info.contentType) || info.length === 0 || info.length > MAX_BYTES) return null;
+  return { body: await new Response(await openMedia(name)).arrayBuffer(), type: info.contentType };
+}
+
 async function fetchImage(src: string, origin: string): Promise<{ body: ArrayBuffer; type: string } | null> {
   try {
+    const direct = await readUploaded(src).catch(() => null);
+    if (direct) return direct;
     const url = src.startsWith("/") ? new URL(src, origin).toString() : src;
     const r = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "follow" });
     if (!r.ok) return null;

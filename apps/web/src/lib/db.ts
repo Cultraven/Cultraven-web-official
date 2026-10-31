@@ -25,7 +25,9 @@ function isSrvDnsFailure(e: any): boolean {
 }
 
 async function connectWithDnsFallback(uri: string) {
-  const opts = { bufferCommands: false };
+  // Serverless-friendly: a small pool per function instance, and a bounded wait (the default is 30 s) so a database hiccup
+  // shows an error quickly instead of a spinner. The site's code runs next to the database (see vercel.json "regions").
+  const opts = { bufferCommands: false, maxPoolSize: 10, minPoolSize: 0, maxIdleTimeMS: 60_000, serverSelectionTimeoutMS: 10_000, connectTimeoutMS: 10_000, socketTimeoutMS: 45_000 };
   try {
     return await mongoose.connect(uri, opts);
   } catch (e) {
