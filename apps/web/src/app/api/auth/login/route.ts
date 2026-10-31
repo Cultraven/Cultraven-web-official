@@ -32,8 +32,9 @@ const FAIL_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS_PER_EMAIL = 5;
 
 // A genuine bcrypt hash at the same cost as real accounts (12): comparing against it takes as long as a real check.
-let dummyHash: Promise<string> | null = null;
-const getDummyHash = () => (dummyHash ??= bcrypt.hash("cultraven-timing-pad-not-a-real-password", 12));
+// Fixed (not generated while a visitor waits): creating a cost-12 hash on a cold start would add ~0.6 s to a failed first sign-in.
+const DUMMY_HASH = "$2b$12$9s7neH.qdeWx4UhLzJha/ezpb4lhi/yMiUQfrZAdyH1bkOfHedncO";
+const getDummyHash = async () => DUMMY_HASH;
 
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
