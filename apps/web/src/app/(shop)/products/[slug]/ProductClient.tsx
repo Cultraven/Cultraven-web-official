@@ -27,7 +27,8 @@ import { effectiveSizes, priceForSize, priceRange, discountPercent, lineTotal, t
 import { useWishlisted } from "@/store/wishlist";
 import { toast } from "@/components/common/Toast";
 import { ReadMore } from "@/components/common/ReadMore";
-import { FREE_SHIPPING_LABEL, SHIPPING_FEE_LABEL, COD_FEE_LABEL } from "@/lib/constants";
+import { FREE_SHIPPING_LABEL } from "@/lib/constants";
+import { COD_MIN_LABEL, SHIPPING_FROM_LABEL } from "@/lib/shipping";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -53,7 +54,7 @@ export interface RelatedProduct { id: string; title: string; price: number; imag
 
 // Site-wide policy copy (not product data).
 const POLICY_ACCORDIONS = [
-  { id: "shipping", title: "Shipping", body: `Free shipping on orders of ${FREE_SHIPPING_LABEL} or more (${SHIPPING_FEE_LABEL} delivery fee below that). Standard delivery: 4–6 business days. COD available on select pincodes (${COD_FEE_LABEL} COD fee). We ship across India.` },
+  { id: "shipping", title: "Shipping", body: `Free shipping on orders of ${FREE_SHIPPING_LABEL} or more (delivery from ${SHIPPING_FROM_LABEL} below that, by place). Standard delivery: 4–6 business days. COD available on select pincodes (COD fee from ${COD_MIN_LABEL}). We ship across India.` },
   { id: "returns", title: "Returns & Exchanges", body: "Easy 7-day returns. Items must be unworn, unwashed with original tags. Initiate a return from your account dashboard. Exchange for a different size available within 15 days." },
 ];
 

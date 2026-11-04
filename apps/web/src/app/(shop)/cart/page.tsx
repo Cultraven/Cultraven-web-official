@@ -10,7 +10,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCartStore } from "@/store/cart";
 import { validateCoupon } from "@/lib/promotion-service";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/lib/constants";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { SHIPPING_FROM_LABEL } from "@/lib/shipping";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -25,8 +26,9 @@ export default function CartPage() {
   const discount = promo.discountPaise;
   const couponApplied = promo.isValid && couponCode;
 
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-  const total = subtotal - discount + shipping;
+  // Delivery depends on where it goes, so below the free-delivery line it is worked out at checkout from the address.
+  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : null;
+  const total = subtotal - discount;
   const toFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
   const updateQty = (sku: string, delta: number) => {
@@ -190,7 +192,7 @@ export default function CartPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "1.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--color-border)" }}>
               <Row label="Subtotal" value={fmt(subtotal)} />
               {couponApplied && <Row label={`Discount (${couponCode})`} value={`−${fmt(discount)}`} highlight />}
-              <Row label="Shipping" value={shipping === 0 ? "FREE" : fmt(shipping)} />
+              <Row label="Shipping" value={shipping === 0 ? "FREE" : `At checkout (from ${SHIPPING_FROM_LABEL})`} />
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "1.5rem" }}>

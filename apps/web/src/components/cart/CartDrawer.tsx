@@ -19,7 +19,7 @@ interface CartDrawerProps {
   onClose: () => void;
 }
 
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "@/lib/constants";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -31,7 +31,6 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const subtotal = items.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
-  const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
   const toFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
   // Close on Escape

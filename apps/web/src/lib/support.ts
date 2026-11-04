@@ -3,7 +3,8 @@
  * how customers reach us (WhatsApp / email / contact form). The numbers in the answers come from the same constants
  * the checkout and order rules use, so the help text can't drift from what the site actually does.
  */
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, COD_FEE, COD_MAX_LIMIT } from "@/lib/constants";
+import { FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT } from "@/lib/constants";
+import { COD_MIN_LABEL, COD_PERCENT_LABEL, ZONE_FEES_TEXT } from "@/lib/shipping";
 import { CANCEL_WINDOW_DAYS, RETURN_WINDOW_DAYS } from "@/lib/order-lifecycle";
 import { BUSINESS } from "@/lib/business";
 
@@ -77,7 +78,7 @@ export const TOPICS: Topic[] = [
     faqs: [
       { q: "How do I track my order?", a: "Open Account → Orders and tap Track & details on your order. You'll see each stage — Order placed, Confirmed, Packed, Shipped, Out for delivery, Delivered — with times, plus the courier name and tracking number once it ships. We also email you at every step." },
       { q: "How long does delivery take?", a: "Standard delivery takes 4–6 business days after your order ships. Orders are usually packed within 1–2 business days. Remote pincodes can take a little longer." },
-      { q: "What are the shipping charges?", a: `Shipping is free on orders of ${inr(FREE_SHIPPING_THRESHOLD)} and above. Below that, a flat ${inr(SHIPPING_FEE)} applies. The exact amount is shown before you place the order.` },
+      { q: "What are the shipping charges?", a: `Shipping is free on orders of ${inr(FREE_SHIPPING_THRESHOLD)} and above. Below that, delivery depends on where we send it: ${ZONE_FEES_TEXT} for a small parcel. The exact amount is shown at checkout before you place the order.` },
       { q: "I didn't get an order confirmation email.", a: "Check your spam or promotions folder first. Your order is always saved — open Account → Orders to see it, and you can download the receipt from there. If you still can't find it, message us on WhatsApp with your registered email." },
       { q: "Can I change my delivery address?", a: "You can change the address before the order is packed. Message us on WhatsApp straight away with your order number and the new address — once it has shipped the courier can't be redirected." },
       { q: "The courier couldn't deliver my order. What now?", a: "The courier usually tries again the next working day. Keep your phone reachable, or tell us a better time on WhatsApp. After repeated failed attempts the order returns to us and any online payment is refunded." },
@@ -117,7 +118,7 @@ export const TOPICS: Topic[] = [
     blurb: "COD, online payment, coupons, refunds",
     icon: "card",
     faqs: [
-      { q: "Which payment methods do you accept?", a: `Cash on Delivery is available now (a ${inr(COD_FEE)} handling fee applies, for orders up to ${inr(COD_MAX_LIMIT)}). Online payment by UPI, cards and netbanking via Razorpay is being switched on — you'll see it as an option at checkout as soon as it's live.` },
+      { q: "Which payment methods do you accept?", a: `Cash on Delivery is available now (a handling fee of ${COD_MIN_LABEL}, or ${COD_PERCENT_LABEL} of the order on larger orders, applies, for orders up to ${inr(COD_MAX_LIMIT)}). Online payment by UPI, cards and netbanking via Razorpay is being switched on — you'll see it as an option at checkout as soon as it's live.` },
       { q: "Is Cash on Delivery available everywhere?", a: `COD is available on orders up to ${inr(COD_MAX_LIMIT)}. If your order is above that, or COD isn't offered for your pincode, you'll see it greyed out at checkout.` },
       { q: "My payment failed but money was deducted.", a: "Don't worry — failed payments are automatically reversed to your account within 5–7 business days. If it hasn't come back after that, share the payment ID with us and we'll trace it." },
       { q: "How do coupon codes work?", a: "Enter your code in the cart. One code can be used per order, and some codes need a minimum order value — the cart tells you exactly why a code can't be applied." },

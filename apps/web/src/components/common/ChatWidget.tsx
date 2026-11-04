@@ -12,7 +12,8 @@ import React, { useState, useRef, useEffect } from "react";
 import { supportConfig } from "@/lib/support";
 import { useInstagramUrl } from "@/components/common/SocialLinksContext";
 import { profileName } from "@/lib/cms/social";
-import { FREE_SHIPPING_LABEL, SHIPPING_FEE_LABEL, COD_FEE_LABEL, COD_MAX_LABEL } from "@/lib/constants";
+import { FREE_SHIPPING_LABEL, COD_MAX_LABEL } from "@/lib/constants";
+import { COD_MIN_LABEL, COD_PERCENT_LABEL, ZONE_FEES_TEXT } from "@/lib/shipping";
 
 const WHATSAPP_NUMBER = supportConfig().whatsapp; // the registered support line unless NEXT_PUBLIC_WHATSAPP_NUMBER overrides it
 
@@ -21,7 +22,7 @@ const FAQ: { patterns: string[]; answer: string }[] = [
   {
     patterns: ["shipping", "delivery", "ship", "deliver", "how long"],
     answer:
-      `We offer free shipping on orders of ${FREE_SHIPPING_LABEL} or more. Below that, delivery is ${SHIPPING_FEE_LABEL}. Standard delivery takes 4–6 business days.`,
+      `We offer free shipping on orders of ${FREE_SHIPPING_LABEL} or more. Below that, delivery is by place: ${ZONE_FEES_TEXT}. Standard delivery takes 4–6 business days.`,
   },
   {
     patterns: ["return", "exchange", "refund", "size wrong", "wrong size"],
@@ -36,7 +37,7 @@ const FAQ: { patterns: string[]; answer: string }[] = [
   {
     patterns: ["cod", "cash on delivery", "pay on delivery"],
     answer:
-      `Yes! COD is available on orders up to ${COD_MAX_LABEL} in select pincodes. A ${COD_FEE_LABEL} COD handling charge applies. Check availability at checkout.`,
+      `Yes! COD is available on orders up to ${COD_MAX_LABEL} in select pincodes. A COD handling charge of ${COD_MIN_LABEL} (or ${COD_PERCENT_LABEL} of the order on larger orders) applies. Check availability at checkout.`,
   },
   {
     patterns: ["track", "tracking", "where is my order", "order status"],

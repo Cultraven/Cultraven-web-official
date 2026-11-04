@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import defaults from "./cms/legal-defaults.json";
 import { SECTION_MAP, validateFields } from "./cms/registry";
 import { parseRichText, parseInline, isSafeHref } from "./rich-text";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, COD_FEE, COD_MAX_LIMIT } from "./constants";
+import { FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT } from "./constants";
+import { COD_MIN_LABEL, SHIPPING_FROM_LABEL } from "./shipping";
 
 const KEYS = ["page.terms", "page.privacy", "page.shipping", "page.returns"] as const;
 const all = (k: string) => JSON.stringify((defaults as any)[k]);
@@ -44,10 +45,10 @@ describe("the built-in policy wording", () => {
   it("quotes the same fees and limits as the shop itself", () => {
     const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
     expect(all("page.shipping")).toContain(rupees(FREE_SHIPPING_THRESHOLD));
-    expect(all("page.shipping")).toContain(rupees(SHIPPING_FEE));
-    expect(all("page.shipping")).toContain(rupees(COD_FEE));
+    expect(all("page.shipping")).toContain(SHIPPING_FROM_LABEL);
+    expect(all("page.shipping")).toContain(COD_MIN_LABEL);
     expect(all("page.shipping")).toContain(rupees(COD_MAX_LIMIT));
-    expect(all("page.terms")).toContain(rupees(COD_FEE));
+    expect(all("page.terms")).toContain(COD_MIN_LABEL);
   });
   it("tells one story about returns: 7 days, 15-day exchange, no sale returns, refunds in 5 to 7 days", () => {
     const r = all("page.returns"), t = all("page.terms");

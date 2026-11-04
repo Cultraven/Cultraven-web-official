@@ -5,13 +5,13 @@ import {
   staffAccountCreatedEmail, deliveryKYCSubmittedEmail, deliveryKYCDecisionEmail, welcomeEmail, passwordResetEmail, passwordChangedEmail, type MailOrder,
 } from "./email-templates";
 import { BUSINESS } from "./business";
-import { FREE_SHIPPING_LABEL, SHIPPING_FEE, COD_FEE } from "./constants";
+import { FREE_SHIPPING_LABEL } from "./constants";
 
 const SITE = "https://cultraven.com";
 const order: MailOrder = {
   id: "64b0000000000000000abc12", createdAt: new Date(), paymentMethod: "cod", paymentStatus: "pending",
   items: [{ title: "Raven Tee", size: "M", color: "Black", quantity: 1, pricePaise: 149900 }],
-  subtotalPaise: 149900, discountPaise: 0, shippingPaise: SHIPPING_FEE, codFeePaise: COD_FEE, totalPaise: 149900 + SHIPPING_FEE + COD_FEE,
+  subtotalPaise: 149900, discountPaise: 0, shippingPaise: 0, codFeePaise: 3300, totalPaise: 149900 + 3300,
   deliveryAddress: { name: "Asha Verma", email: "a@example.com", phone: "9456782310", line1: "12 MG Road", city: "Pune", state: "Maharashtra", pincode: "411001" },
 };
 const sm = { ref: "SP-1A2B3C", name: "Asha", email: "a@example.com", phone: "9456782310", subject: "Help", message: "Please help me with my order today." };

@@ -28,7 +28,8 @@ import { Order } from "@/lib/models/Order";
 import { Product } from "@/lib/models/Product";
 import { currentCustomer } from "@/lib/customer-auth";
 import { validateCoupon } from "@/lib/promotion-service";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, COD_FEE, COD_MAX_LIMIT } from "@/lib/constants";
+import { COD_MAX_LIMIT } from "@/lib/constants";
+import { codFeeFor, shippingFeePaise } from "@/lib/shipping";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 
@@ -184,8 +185,10 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. Compute shipping and COD fees
-    const shippingPaise = subtotalPaise >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-    const codFeePaise = paymentMethod === "cod" ? COD_FEE : 0;
+    // Delivery depends on WHERE it goes and how big the parcel is (lib/shipping.ts); free from the free-delivery line up.
+    const pieces = items.reduce((s, i) => s + i.quantity, 0);
+    const shippingPaise = shippingFeePaise({ subtotalPaise, quantity: pieces, to: address });
+    const codFeePaise = paymentMethod === "cod" ? codFeeFor(subtotalPaise - promo.discountPaise + shippingPaise) : 0;
 
     const amountPaise = subtotalPaise - promo.discountPaise + shippingPaise + codFeePaise;
 

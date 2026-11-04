@@ -18,7 +18,8 @@ import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cart";
 import { useBuyNowStore } from "@/store/buyNow";
 import { validateCoupon } from "@/lib/promotion-service";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, COD_FEE, COD_MAX_LIMIT } from "@/lib/constants";
+import { FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT } from "@/lib/constants";
+import { codFeeFor, shippingFeePaise } from "@/lib/shipping";
 import { canonicalState, firstAddressError, validateAddress, type AddressValues } from "@/lib/address-validation";
 import { AddressFields } from "@/components/address/AddressFields";
 import { useAddressDraft, type AddressDraft, type AddressLabel } from "@/components/address/useAddressDraft";
@@ -128,11 +129,14 @@ export default function CheckoutPage() {
     const subtotal = items.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
     const promo = validateCoupon(couponCode, subtotal);
     const discount = promo.isValid ? promo.discountPaise : 0;
-    const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
-    const cod = method === "cod" ? COD_FEE : 0;
-    return { subtotal, discount, shipping, cod, total: subtotal - discount + shipping + cod };
-  }, [items, couponCode, method]);
-  const codAllowed = t.subtotal - t.discount + t.shipping + COD_FEE <= COD_MAX_LIMIT;
+    // Delivery depends on the delivery address (null = no address chosen yet; the server recomputes the real amount from the address).
+    const pieces = items.reduce((s, i) => s + i.quantity, 0);
+    const shipping: number | null = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shipTo ? shippingFeePaise({ subtotalPaise: subtotal, quantity: pieces, to: shipTo }) : null;
+    const codFee = codFeeFor(subtotal - discount + (shipping ?? 0));
+    const cod = method === "cod" ? codFee : 0;
+    return { subtotal, discount, shipping, codFee, cod, total: subtotal - discount + (shipping ?? 0) + cod };
+  }, [items, couponCode, method, shipTo]);
+  const codAllowed = t.subtotal - t.discount + (t.shipping ?? 0) + t.codFee <= COD_MAX_LIMIT;
   useEffect(() => { if (!codAllowed && method === "cod" && online) setMethod("razorpay"); }, [codAllowed, method, online]);
   useEffect(() => { if (!online && method === "razorpay") setMethod("cod"); }, [online, method]); // online can't be chosen while Razorpay isn't configured
 
@@ -374,7 +378,7 @@ export default function CheckoutPage() {
                 <div className="co-pay" role="radiogroup" aria-label="Payment method">
                   <label className={`co-addr ${method === "cod" ? "on" : ""} ${!codAllowed ? "off" : ""}`}>
                     <input type="radio" name="pay" checked={method === "cod"} disabled={!codAllowed || placing} onChange={() => setMethod("cod")} />
-                    <div><b>Cash on Delivery</b><p>{codAllowed ? `Pay in cash when your order arrives. ${fmt(COD_FEE)} handling fee.` : `Not available above ${fmt(COD_MAX_LIMIT)}.`}</p></div>
+                    <div><b>Cash on Delivery</b><p>{codAllowed ? `Pay in cash when your order arrives. ${fmt(t.codFee)} handling fee.` : `Not available above ${fmt(COD_MAX_LIMIT)}.`}</p></div>
                   </label>
                   <label className={`co-addr ${method === "razorpay" ? "on" : ""} ${!online ? "off" : ""}`}>
                     <input type="radio" name="pay" checked={method === "razorpay"} disabled={!online || placing} onChange={() => setMethod("razorpay")} />
@@ -408,7 +412,7 @@ export default function CheckoutPage() {
           <dl className="co-tot">
             <div><dt>Subtotal</dt><dd>{fmt(t.subtotal)}</dd></div>
             {t.discount > 0 ? <div><dt>Discount ({couponCode})</dt><dd>−{fmt(t.discount)}</dd></div> : null}
-            <div><dt>Shipping</dt><dd>{t.shipping === 0 ? "FREE" : fmt(t.shipping)}</dd></div>
+            <div><dt>Shipping</dt><dd>{t.shipping === null ? "Added once you pick an address" : t.shipping === 0 ? "FREE" : fmt(t.shipping)}</dd></div>
             {t.cod > 0 ? <div><dt>COD fee</dt><dd>{fmt(t.cod)}</dd></div> : null}
             <div className="grand"><dt>Total</dt><dd>{fmt(t.total)}</dd></div>
           </dl>
