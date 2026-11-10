@@ -336,7 +336,7 @@ function SlideMedia({ slide: s, index, visible }: { slide: HeroSlide; index: num
   const videoRef = React.useRef<HTMLVideoElement>(null);
 
   const isVideo = s.type === "video" && !videoError && !!s.srcDesktop;
-  // One source for every device — the hero must look identical on phone, tablet and desktop (srcMobile is intentionally ignored).
+  // Videos use one source for every device. Image slides can have a separate phone image (srcMobile), see below.
   const videoSrc = s.srcDesktop;
   const eager = index === 0;
 
@@ -377,19 +377,18 @@ function SlideMedia({ slide: s, index, visible }: { slide: HeroSlide; index: num
   const desktop = optimizedImage(fallback, { alt: s.altText || "", sizes: "100vw", priority: eager, quality: 70 });
   const { fill: _f, style: _s, ...imgProps } = desktop as any;
 
-  // Same media on every device. On phones the image is shown whole (object-fit: contain, see components.css) and the
-  // bars above/below it are filled by a blurred copy of the same image; the two <img> share one URL, so it downloads once.
+  // On phones the image FILLS the hero (cover, kept on the focus point the admin chose, centre by default) instead of sitting in a small
+  // blurred strip. If the admin uploaded a separate phone image (a portrait crop), phones show that one and the wide one is hidden.
+  const mobile = s.type !== "video" && s.srcMobile ? optimizedImage(s.srcMobile, { alt: s.altText || "", sizes: "100vw", priority: eager, quality: 70 }) : null;
+  const { fill: _mf, style: _ms, ...mobileProps } = (mobile ?? {}) as any;
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img {...imgProps} alt="" aria-hidden="true" className="hero-bg" onError={() => setImageError(true)} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        {...imgProps}
-        className="hero-img"
-        onError={() => setImageError(true)}
-        style={MEDIA_STYLE(s.objectPosition)}
-      />
+      <img {...imgProps} className={mobile ? "hero-img hero-img-wide" : "hero-img"} onError={() => setImageError(true)} style={MEDIA_STYLE(s.objectPosition)} />
+      {mobile ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img {...mobileProps} className="hero-img-phone" onError={() => setImageError(true)} style={MEDIA_STYLE(s.objectPosition)} />
+      ) : null}
     </>
   );
 }
