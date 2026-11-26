@@ -229,7 +229,7 @@ export function ProductCard({ product, cardWidth = "100%" }: ProductCardProps) {
 
           {/* Size Chips */}
           <div style={{ display: "flex", gap: "4px" }}>
-            {["M", "L", "XL"].map((sz) => (
+            {["M", "L", "XL", "XXL"].map((sz) => (
               <span key={sz} style={{
                 fontSize: "9px",
                 fontWeight: 700,

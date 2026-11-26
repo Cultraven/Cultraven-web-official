@@ -86,7 +86,8 @@
 @media (max-width: 768px) {
           .about-section { grid-template-columns: minmax(0,1fr) !important; min-height: 0 !important; }
           .about-section > div { order: unset !important; }
-          .about-section > div:first-child { min-height: 280px !important; aspect-ratio: 4 / 3; }
+          .about-section > div:first-child { min-height: 0 !important; width: 100%; aspect-ratio: 4 / 3; } /* no min-height here: with 4:3 it forces a width wider than small phones */
+          .about-section > div:first-child > img { position: absolute; inset: 0; }
           .values-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 1rem !important; }
           .values-grid > div { padding: 1.25rem 0.5rem !important; }
           .values-grid h3 { font-size: 1.35rem !important; overflow-wrap: anywhere; }
@@ -106,7 +107,8 @@
         }
 
 /* ── app/(shop)/pages/size-guide/page.tsx ── */
-@media (max-width: 768px) { .measure-grid { grid-template-columns: 1fr !important; } .fit-grid { grid-template-columns: repeat(2,1fr) !important; } }
+@media (max-width: 768px) { .measure-grid { grid-template-columns: 1fr !important; } .fit-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; } }
+@media (max-width: 420px) { .fit-grid { grid-template-columns: minmax(0,1fr) !important; } }
 
 /* ── app/(shop)/products/[slug]/ProductClient.tsx ── */
 @media (max-width: 768px) {
