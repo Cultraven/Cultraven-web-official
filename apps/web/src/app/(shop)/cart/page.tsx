@@ -21,6 +21,7 @@ export default function CartPage() {
   const [couponError, setCouponError] = useState("");
 
   const subtotal = items.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
+  const pieces = items.reduce((s, i) => s + i.quantity, 0);
   
   const promo = validateCoupon(couponCode, subtotal);
   const discount = promo.discountPaise;
@@ -60,7 +61,7 @@ export default function CartPage() {
         Shopping Cart
         {items.length > 0 && (
           <span style={{ fontFamily: "var(--font-sans)", fontStyle: "normal", fontSize: "0.78rem", fontWeight: 600, letterSpacing: "0.06em", color: "var(--color-gray)", marginLeft: "1rem" }}>
-            ({items.length} {items.length === 1 ? "item" : "items"})
+            ({pieces} {pieces === 1 ? "item" : "items"})
           </span>
         )}
       </h1>

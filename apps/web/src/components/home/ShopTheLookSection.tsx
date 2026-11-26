@@ -10,7 +10,8 @@
 import React, { useState } from "react";
 import Image from "@/components/common/CmsImage";
 import Link from "next/link";
-import { useCartStore } from "@/store/cart";
+import { useCartStore, cartSku, sameVariant } from "@/store/cart";
+import { useUiStore } from "@/store/ui";
 import { SectionComingSoon } from "./SectionComingSoon";
 
 interface LookProduct {
@@ -32,12 +33,13 @@ const chosen = (p: LookProduct, picked: Record<string, string>) => {
   const all = choicesFor(p);
   return all.find((c) => c.size === picked[p.id]) ?? (all.length === 1 ? all[0] : undefined);
 };
+const slugOf = (p: LookProduct) => p.href.replace(/^\/products\//, "").split("?")[0];
 const cartLine = (p: LookProduct, c: { size: string; pricePaise: number }) => ({
   productId: p.id,
-  slug: p.href.replace(/^\/products\//, "").split("?")[0],
+  slug: slugOf(p),
   title: p.title,
   image: p.image,
-  sku: `${p.id}-${c.size}`,
+  sku: cartSku(slugOf(p), c.size, p.color),
   size: c.size,
   color: p.color,
   pricePaise: c.pricePaise,
@@ -57,15 +59,22 @@ export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
   const addItems = useCartStore((s) => s.addItems);
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [askSize, setAskSize] = useState(false);
+  const cartItems = useCartStore((s) => s.items);
+  const openCart = useUiStore((s) => s.openCart);
   if (!look || look.products.length === 0) return <SectionComingSoon eyebrow="Fit check" heading="Shop The Look" text="Complete outfits you can shop in one tap are coming soon." shape="look" />;
 
   const buyable = look.products.filter((p) => choicesFor(p).length > 0);
   const totalLookPrice = buyable.reduce((sum, p) => sum + (chosen(p, picked)?.pricePaise ?? p.pricePaise), 0);
   const missing = buyable.filter((p) => !chosen(p, picked));
 
+  const isIn = (p: LookProduct) => { const c = chosen(p, picked); return !!c && cartItems.some((i) => sameVariant(i, cartLine(p, c))); };
+  const toAdd = buyable.filter((p) => !isIn(p));
+  const allInCart = buyable.length > 0 && toAdd.length === 0;
+
   const handleBuyLook = () => {
     if (missing.length) { setAskSize(true); return; }
-    addItems(buyable.map((p) => cartLine(p, chosen(p, picked)!)));
+    if (allInCart) { openCart(); return; }
+    addItems(toAdd.map((p) => cartLine(p, chosen(p, picked)!))); // only what isn't in the cart yet
     setAllAdded(true);
     setTimeout(() => setAllAdded(false), 2500);
   };
@@ -272,7 +281,7 @@ export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
                 className={`cv-btn cv-btn-block ${allAdded ? "cv-btn-lava" : "cv-btn-navy"}`}
                 style={{ padding: "1.15rem 1.5rem" }}
               >
-                {allAdded ? `✓ ${buyable.length} ITEMS ADDED TO CART` : buyable.length === 0 ? "SOLD OUT" : `BUY COMPLETE LOOK — ${fmt(totalLookPrice)}`}
+                {buyable.length === 0 ? "SOLD OUT" : allInCart ? (allAdded ? "✓ LOOK ADDED. GO TO CART" : "GO TO CART →") : `BUY COMPLETE LOOK — ${fmt(totalLookPrice)}`}
               </button>
               {askSize && missing.length > 0 ? <p role="alert" className="stl-ask">Choose a size for each item first.</p> : null}
 
@@ -312,10 +321,13 @@ function LookProductRow({
   const [needSize, setNeedSize] = useState(false);
   const choices = choicesFor(p);
   const current = chosen(p, picked);
+  const openCart = useUiStore((s) => s.openCart);
+  const inCart = useCartStore((s) => !!current && s.items.some((i) => sameVariant(i, cartLine(p, current))));
   const addItem = useCartStore((s) => s.addItem);
 
   const handleAdd = () => {
     if (!current) { setNeedSize(true); return; }
+    if (inCart) { openCart(); return; }
     addItem(cartLine(p, current));
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
@@ -404,7 +416,7 @@ function LookProductRow({
       <button
         onClick={handleAdd}
         disabled={choices.length === 0}
-        aria-label={`Add ${p.title} to cart`}
+        aria-label={inCart ? `${p.title} is in your cart, view cart` : `Add ${p.title} to cart`}
         style={{
           padding: "0.65rem 0.9rem",
           backgroundColor: added ? "var(--color-lava)" : "transparent",
@@ -423,7 +435,7 @@ function LookProductRow({
           flexShrink: 0,
         }}
       >
-        {choices.length === 0 ? "SOLD OUT" : added ? "✓ ADDED" : "+ CART"}
+        {choices.length === 0 ? "SOLD OUT" : inCart ? (added ? "✓ ADDED" : "VIEW CART") : "+ CART"}
       </button>
     </div>
   );

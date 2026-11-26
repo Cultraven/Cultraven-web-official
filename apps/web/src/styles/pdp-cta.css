@@ -64,6 +64,7 @@
 .mobile-sticky-cta .pdp-sticky.single { grid-template-columns: minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) { .pdp-btn, .pdp-wish, .pdp-wish svg { transition: none; } .pdp-wish.pop svg { animation: none; } }
 .pdp-sold { margin-bottom: 0.9rem; }
+.pdp-incart { margin: -0.6rem 0 1rem; font: 700 13px/1.4 var(--font-sans); color: var(--color-navy); }
 
 /* ── Price update animation: pop in when the displayed price changes (key-based remount triggers it) ── */
 @keyframes pdpPricePop {

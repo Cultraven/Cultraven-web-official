@@ -10,7 +10,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "@/components/common/CmsImage";
 import { formatPriceINR } from "@shop/types";
-import { useCartStore } from "@/store/cart";
+import { useCartStore, cartSku, sameVariant } from "@/store/cart";
+import { useUiStore } from "@/store/ui";
 import { useWishlisted } from "@/store/wishlist";
 import { imagesForColor } from "@/lib/color-images";
 import { cardView, isFreeSizeOnly, slugFromHref, type CardProduct } from "@/lib/card-info";
@@ -37,17 +38,22 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
   const hover = second && second !== photo ? second : "";
   const href = selectedColor ? `${p.href}?color=${encodeURIComponent(selectedColor.label)}` : p.href;
   const single = isFreeSizeOnly(v.sizes);
+  const openCart = useUiStore((s) => s.openCart);
+  // Sizes of the shown colour that are already in the cart: tapping one opens the cart instead of adding it again.
+  const cartItems = useCartStore((s) => s.items);
+  const inCart = (size: string) => cartItems.some((i) => sameVariant(i, { slug, size, color: activeColor?.label ?? "Default" }));
 
   const quickAdd = (size: string) => {
     const s = v.sizes.find((x) => x.size === size);
     if (!s || s.soldOut) return;
     const color = activeColor?.label ?? "Default"; // the colour picked on the card
+    if (inCart(size)) { openCart(); return; }
     addItem({
       productId: p.id,
       slug,
       title: p.title,
       image: imagesForColor(p.colorOptions, color)[0] ?? p.image,
-      sku: `${slug}-${size}-${color.toUpperCase().replace(/\s+/g, "-")}`,
+      sku: cartSku(slug, size, color),
       size,
       color,
       pricePaise: s.pricePaise,
@@ -128,8 +134,8 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
             {single ? (
               <>
                 <span className="sc-chips-label">{added ? "Added to cart ✓" : "Add to cart"}</span>
-                <button type="button" className="sc-chip sc-chip-full" aria-live="polite" aria-label={`Add size ${v.sizes[0]?.size ?? "One size"} to cart`} onClick={() => quickAdd(v.sizes[0].size)} data-added={added ? "true" : undefined}>
-                  {v.sizes[0]?.size ?? "One size"}
+                <button type="button" className="sc-chip sc-chip-full" aria-live="polite" aria-label={inCart(v.sizes[0]?.size) ? `Size ${v.sizes[0]?.size} is in your cart, view cart` : `Add size ${v.sizes[0]?.size ?? "One size"} to cart`} onClick={() => quickAdd(v.sizes[0].size)} data-added={added || inCart(v.sizes[0]?.size) ? "true" : undefined}>
+                  {inCart(v.sizes[0]?.size) ? "GO TO CART →" : (v.sizes[0]?.size ?? "One size")}
                 </button>
               </>
             ) : (
@@ -141,11 +147,12 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
                   type="button"
                   className="sc-chip"
                   disabled={s.soldOut}
-                  data-added={added === s.size ? "true" : undefined}
-                  aria-label={s.soldOut ? `Size ${s.size} sold out` : `Add size ${s.size} to cart`}
+                  data-added={added === s.size || inCart(s.size) ? "true" : undefined}
+                  title={inCart(s.size) ? "In your cart. Tap to view." : undefined}
+                  aria-label={s.soldOut ? `Size ${s.size} sold out` : inCart(s.size) ? `Size ${s.size} is in your cart, view cart` : `Add size ${s.size} to cart`}
                   onClick={() => quickAdd(s.size)}
                 >
-                  <span className="sc-chip-sz">{s.size}</span>
+                  <span className="sc-chip-sz">{s.size}{inCart(s.size) ? " ✓" : ""}</span>
                   {v.varies ? <span className="sc-chip-price">{formatPriceINR(s.pricePaise)}</span> : null}
                 </button>
               ))}

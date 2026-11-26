@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useCartStore, type CartItem } from './cart';
+import { useCartStore, cartSku, MAX_PER_LINE, type CartItem } from './cart';
 
 const item: Omit<CartItem, 'quantity'> = {
   productId: 'p1',
@@ -50,5 +50,28 @@ describe('Cart Store', () => {
 
     const items = useCartStore.getState().items;
     expect(items.length).toBe(0);
+  });
+});
+
+describe('Cart lines', () => {
+  beforeEach(() => useCartStore.setState({ items: [], couponCode: null }));
+
+  it('keeps one line per product, size and colour even when buttons save different ids', () => {
+    useCartStore.getState().addItem(item);
+    useCartStore.getState().addItem({ ...item, sku: 'other-id' });
+    useCartStore.getState().addItems([{ ...item, sku: 'third-id' }]);
+    expect(useCartStore.getState().items).toHaveLength(1);
+    expect(useCartStore.getState().items[0].quantity).toBe(3);
+    useCartStore.getState().addItem({ ...item, color: 'Red', sku: 'red' });
+    expect(useCartStore.getState().items).toHaveLength(2);
+  });
+
+  it('never holds more than the limit on one line', () => {
+    useCartStore.getState().addItem(item, 8);
+    useCartStore.getState().addItem(item, 8);
+    expect(useCartStore.getState().items[0].quantity).toBe(MAX_PER_LINE);
+    useCartStore.getState().setQuantity('SKU-001', 99);
+    expect(useCartStore.getState().items[0].quantity).toBe(MAX_PER_LINE);
+    expect(cartSku('tee', 'XL', 'Pearl White')).toBe('tee-XL-PEARL-WHITE');
   });
 });

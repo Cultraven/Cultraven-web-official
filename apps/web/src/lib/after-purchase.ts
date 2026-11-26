@@ -5,7 +5,7 @@
  *    had in the cart and then bought is not left there; everything else in the cart stays.
  * It runs once per order, so reloading the confirmation page later never touches a cart you have refilled.
  */
-import { useCartStore } from "@/store/cart";
+import { useCartStore, sameVariant } from "@/store/cart";
 import { useBuyNowStore } from "@/store/buyNow";
 
 const KEY = "cultraven-settled-orders";
@@ -29,8 +29,11 @@ export function settleCartAfterOrder(orderId: string): "cleared" | "removed-boug
   let result: "cleared" | "removed-bought-item";
   if (express.item) {
     const bought = express.item;
-    const inCart = cart.items.find((i) => i.sku === bought.sku);
-    if (inCart) cart.setQuantity(bought.sku, inCart.quantity - (bought.quantity || 1)); // 0 or less removes the line
+    const inCart = cart.items.find((i) => i.sku === bought.sku || sameVariant(i, bought));
+    if (inCart) {
+      const left = inCart.quantity - (bought.quantity || 1);
+      if (left > 0) cart.setQuantity(inCart.sku, left); else cart.removeItem(inCart.sku);
+    }
     express.clear();
     result = "removed-bought-item";
   } else {

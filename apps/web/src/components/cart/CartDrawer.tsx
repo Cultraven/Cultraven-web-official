@@ -12,7 +12,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
-import { useCartStore } from "@/store/cart";
+import { useCartStore, MAX_PER_LINE } from "@/store/cart";
 
 interface CartDrawerProps {
   open: boolean;
@@ -31,6 +31,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const subtotal = items.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
+  const pieces = items.reduce((s, i) => s + i.quantity, 0);
   const toFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
   // Close on Escape
@@ -129,7 +130,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
             </h2>
             {items.length > 0 && (
               <p style={{ fontFamily: "var(--font-sans)", fontSize: "12px", fontWeight: 700, margin: "0.15rem 0 0", letterSpacing: "0.06em", textTransform: "uppercase", background: "var(--color-lava)", color: "var(--color-navy)", padding: "2px 8px", display: "inline-block" }}>
-                {items.length} {items.length === 1 ? "ITEM" : "ITEMS"}
+                {pieces} {pieces === 1 ? "ITEM" : "ITEMS"}
               </p>
             )}
           </div>
@@ -228,7 +229,7 @@ export function CartDrawer({ open, onClose }: CartDrawerProps) {
                         <div style={{ display: "flex", alignItems: "center", border: "2px solid var(--color-raven)", boxShadow: "2px 2px 0px 0px var(--color-raven)", backgroundColor: "var(--color-bone)" }}>
                           <button className="cd-qty-btn" onClick={() => updateQty(item.sku, -1)} aria-label="Decrease" style={{ width: "28px", height: "28px", background: "none", border: "none", cursor: "pointer", color: "var(--color-raven)", fontSize: "1rem", fontWeight: 900 }}>−</button>
                           <span style={{ width: "28px", textAlign: "center", fontFamily: "var(--font-sans)", fontWeight: 900, fontSize: "12px", color: "var(--color-raven)" }}>{item.quantity}</span>
-                          <button className="cd-qty-btn" onClick={() => updateQty(item.sku, 1)} aria-label="Increase" style={{ width: "28px", height: "28px", background: "none", border: "none", cursor: "pointer", color: "var(--color-raven)", fontSize: "1rem", fontWeight: 900 }}>+</button>
+                          <button className="cd-qty-btn" onClick={() => updateQty(item.sku, 1)} aria-label="Increase" disabled={item.quantity >= MAX_PER_LINE} style={{ width: "28px", height: "28px", background: "none", border: "none", cursor: "pointer", color: "var(--color-raven)", fontSize: "1rem", fontWeight: 900 }}>+</button>
                         </div>
                         <button className="cd-remove" onClick={() => removeItem(item.sku)} style={{ fontFamily: "var(--font-sans)", fontSize: "10px", fontWeight: 900, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-smoke)", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}>
                           REMOVE

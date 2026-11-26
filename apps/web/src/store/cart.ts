@@ -23,6 +23,18 @@ export interface CartItem {
   quantity: number;
 }
 
+/** Most pieces of one shirt (same size and colour) a cart line can hold. */
+export const MAX_PER_LINE = 10;
+
+/** The one id for a product + size + colour, used by every "add to cart" button. */
+export const cartSku = (slug: string, size: string, color: string) => `${slug}-${size}-${(color || "default").toUpperCase().replace(/\s+/g, "-")}`;
+
+type Variant = Pick<CartItem, "slug" | "size" | "color">;
+/** Same thing to wear, whatever the line was saved as. */
+export const sameVariant = (a: Variant, b: Variant) => a.slug === b.slug && a.size === b.size && a.color === b.color;
+
+const clampQty = (n: number) => Math.min(Math.max(Math.floor(n) || 1, 1), MAX_PER_LINE);
+
 interface CartState {
   items: CartItem[];
   couponCode: string | null;
@@ -60,25 +72,25 @@ export const useCartStore = create<CartState>()(
 
       addItem: (incoming, qty = 1) =>
         set((state) => {
-          const existing = state.items.find((i) => i.sku === incoming.sku);
+          const existing = state.items.find((i) => i.sku === incoming.sku || sameVariant(i, incoming));
           if (existing) {
             return {
               items: state.items.map((i) =>
-                i.sku === incoming.sku
-                  ? { ...i, quantity: i.quantity + qty }
+                i === existing
+                  ? { ...i, quantity: clampQty(i.quantity + qty) }
                   : i
               ),
             };
           }
-          return { items: [...state.items, { ...incoming, quantity: qty }] };
+          return { items: [...state.items, { ...incoming, quantity: clampQty(qty) }] };
         }),
 
       addItems: (incoming) =>
         set((state) => {
           const items = [...state.items];
           for (const inc of incoming) {
-            const i = items.findIndex((x) => x.sku === inc.sku);
-            if (i >= 0) items[i] = { ...items[i], quantity: items[i].quantity + 1 };
+            const i = items.findIndex((x) => x.sku === inc.sku || sameVariant(x, inc));
+            if (i >= 0) items[i] = { ...items[i], quantity: clampQty(items[i].quantity + 1) };
             else items.push({ ...inc, quantity: 1 });
           }
           return { items };
@@ -95,7 +107,7 @@ export const useCartStore = create<CartState>()(
             qty <= 0
               ? state.items.filter((i) => i.sku !== sku)
               : state.items.map((i) =>
-                  i.sku === sku ? { ...i, quantity: qty } : i
+                  i.sku === sku ? { ...i, quantity: clampQty(qty) } : i
                 ),
         })),
 

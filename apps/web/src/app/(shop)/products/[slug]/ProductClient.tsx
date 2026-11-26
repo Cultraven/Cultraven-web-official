@@ -19,7 +19,8 @@ import React, { useState } from "react";
 import Image from "@/components/common/CmsImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCartStore } from "@/store/cart";
+import { useCartStore, cartSku, sameVariant, MAX_PER_LINE } from "@/store/cart";
+import { useUiStore } from "@/store/ui";
 import { useBuyNowStore } from "@/store/buyNow";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import "@/styles/pdp-cta.css";
@@ -60,7 +61,7 @@ const POLICY_ACCORDIONS = [
   { id: "returns", title: "Returns & Exchanges", body: "Easy 7-day returns. Items must be unworn, unwashed with original tags. Initiate a return from your account dashboard. Exchange for a different size available within 15 days." },
 ];
 
-const MAX_QTY = 10;
+const MAX_QTY = MAX_PER_LINE;
 
 /** Product + related items are loaded from the database on the server (see page.tsx). */
 export default function ProductDetailClient({ product, related }: { product: PdpProduct; related: RelatedProduct[] }) {
@@ -107,7 +108,17 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
   const mrpPaise = unit.mrpPaise;
   const displayPrice = showFrom ? range.min : pricePaise;
   const disc = discountPercent(displayPrice, mrpPaise);
-  const total = lineTotal(pricePaise, qty);                          // updates live as the quantity changes
+  // Is this size + colour already in the cart? Then the quantity here IS the cart's, and the button opens the cart.
+  const colorLabel = COLORS[selectedColor]?.label ?? "Default";
+  const inCart = useCartStore((s) => (selectedSize ? s.items.find((i) => sameVariant(i, { slug, size: selectedSize, color: colorLabel })) : undefined));
+  const openCart = useUiStore((s) => s.openCart);
+  const shownQty = inCart ? inCart.quantity : qty;
+  const changeQty = (n: number) => {
+    const next = Math.min(Math.max(n, 1), MAX_QTY);
+    if (inCart) useCartStore.getState().setQuantity(inCart.sku, next);
+    else setQty(next);
+  };
+  const total = lineTotal(pricePaise, shownQty);                     // updates live as the quantity changes
   const selectedOpt = SIZE_OPTS.find((o) => o.size === selectedSize);
   const rating = live ? live.rating : product.rating || 0;
   const reviewCount = live ? live.count : product.reviewCount || 0;
@@ -125,6 +136,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
   const handleAddToBag = () => {
     if (soldOut) return;
     if (!selectedSize) { needSize(); return; }
+    if (inCart) { openCart(); return; } // already there: never add it a second time by accident
 
     // Add to cart store
     useCartStore.getState().addItem({
@@ -132,13 +144,14 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       slug: slug,
       title: finalName,
       image: cartImage,
-      sku: `${slug}-${selectedSize}-${(COLORS[selectedColor]?.label ?? 'default').toUpperCase().replace(/\s+/g, '-')}`,
+      sku: cartSku(slug, selectedSize, colorLabel),
       size: selectedSize,
       color: COLORS[selectedColor]?.label ?? "Default",
       pricePaise: pricePaise,
       mrpPaise: mrpPaise,
     }, qty);
 
+    setQty(1);
     setAdded(true);
     toast.success("Added to cart ✓");
     setTimeout(() => setAdded(false), 2000);
@@ -153,12 +166,12 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       slug,
       title: finalName,
       image: cartImage,
-      sku: `${slug}-${selectedSize}-${(COLORS[selectedColor]?.label ?? "default").toUpperCase().replace(/\s+/g, "-")}`,
+      sku: cartSku(slug, selectedSize, colorLabel),
       size: selectedSize,
       color: COLORS[selectedColor]?.label ?? "Default",
       pricePaise,
       mrpPaise,
-      quantity: qty,
+      quantity: shownQty,
     });
     router.push("/checkout?mode=buy-now");
   };
@@ -289,21 +302,22 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
             <p style={{ fontFamily: "var(--font-sans)", fontWeight: 900, fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--color-navy)" }}>QTY</p>
             <div style={{ display: "flex", alignItems: "center", border: "2px solid var(--color-navy)", boxShadow: "2px 2px 0px 0px var(--color-navy)", backgroundColor: "var(--color-cream)" }}>
-              <button type="button" aria-label="Decrease quantity" disabled={qty <= 1} onClick={() => setQty(Math.max(1, qty - 1))} style={{ width: "44px", height: "44px", background: "none", border: "none", cursor: qty <= 1 ? "not-allowed" : "pointer", fontSize: "1.2rem", color: "var(--color-navy)", fontWeight: 900, opacity: qty <= 1 ? 0.35 : 1 }}>−</button>
-              <span aria-live="polite" style={{ width: "40px", textAlign: "center", fontFamily: "var(--font-sans)", fontWeight: 900, color: "var(--color-navy)" }}>{qty}</span>
-              <button type="button" aria-label="Increase quantity" disabled={qty >= MAX_QTY} onClick={() => setQty(Math.min(MAX_QTY, qty + 1))} style={{ width: "44px", height: "44px", background: "none", border: "none", cursor: qty >= MAX_QTY ? "not-allowed" : "pointer", fontSize: "1.2rem", color: "var(--color-navy)", fontWeight: 900, opacity: qty >= MAX_QTY ? 0.35 : 1 }}>+</button>
+              <button type="button" aria-label="Decrease quantity" disabled={shownQty <= 1} onClick={() => changeQty(shownQty - 1)} style={{ width: "44px", height: "44px", background: "none", border: "none", cursor: shownQty <= 1 ? "not-allowed" : "pointer", fontSize: "1.2rem", color: "var(--color-navy)", fontWeight: 900, opacity: shownQty <= 1 ? 0.35 : 1 }}>−</button>
+              <span aria-live="polite" style={{ width: "40px", textAlign: "center", fontFamily: "var(--font-sans)", fontWeight: 900, color: "var(--color-navy)" }}>{shownQty}</span>
+              <button type="button" aria-label="Increase quantity" disabled={shownQty >= MAX_QTY} onClick={() => changeQty(shownQty + 1)} style={{ width: "44px", height: "44px", background: "none", border: "none", cursor: shownQty >= MAX_QTY ? "not-allowed" : "pointer", fontSize: "1.2rem", color: "var(--color-navy)", fontWeight: 900, opacity: shownQty >= MAX_QTY ? 0.35 : 1 }}>+</button>
             </div>
             <div data-testid="pdp-total" style={{ marginLeft: "auto", textAlign: "right", fontFamily: "var(--font-sans)", fontWeight: 900, color: "var(--color-navy)" }} aria-live="polite">
-              <span style={{ fontSize: "10px", letterSpacing: "0.14em", color: "var(--color-smoke)" }}>{qty > 1 ? `TOTAL FOR ${qty}` : "TOTAL"}</span>
-              <div style={{ fontFamily: "var(--font-mono)", fontSize: "1.25rem" }}>{fmt(showFrom ? lineTotal(range.min, qty) : total)}</div>
+              <span style={{ fontSize: "10px", letterSpacing: "0.14em", color: "var(--color-smoke)" }}>{shownQty > 1 ? `TOTAL FOR ${shownQty}` : "TOTAL"}</span>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: "1.25rem" }}>{fmt(showFrom ? lineTotal(range.min, shownQty) : total)}</div>
             </div>
           </div>
 
           {/* CTAs — class-based so they respond to hover / press / touch and reflow per screen size (styles/pdp-cta.css) */}
+          {inCart ? <p role="status" className="pdp-incart">In your cart: {inCart.quantity} × size {inCart.size}, {inCart.color}. Use − and + to change it.</p> : null}
           {soldOut ? <p role="status" className="pdp-sold">SOLD OUT — this item is currently unavailable</p> : null}
           <div className="pdp-cta">
             <button type="button" className={`pdp-btn pdp-bag${added ? " is-done" : ""}`} onClick={handleAddToBag} disabled={soldOut}>
-              {soldOut ? "SOLD OUT" : added ? "ADDED TO CART ✓" : "ADD TO CART"}
+              {soldOut ? "SOLD OUT" : inCart ? (added ? "ADDED ✓ GO TO CART" : "GO TO CART →") : "ADD TO CART"}
             </button>
             <button type="button" className="pdp-btn pdp-cop" onClick={handleCopItNow} disabled={soldOut}>
               BUY NOW
@@ -381,7 +395,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       <div className="mobile-sticky-cta">
         <div className={`pdp-sticky${soldOut ? " single" : ""}`}>
           <button type="button" className={`pdp-btn pdp-bag${added ? " is-done" : ""}`} onClick={handleAddToBag} disabled={soldOut}>
-            {soldOut ? "SOLD OUT" : added ? "ADDED ✓" : "ADD TO CART"}
+            {soldOut ? "SOLD OUT" : inCart ? "GO TO CART" : "ADD TO CART"}
           </button>
           {!soldOut ? <button type="button" className="pdp-btn pdp-cop" onClick={handleCopItNow}>BUY NOW</button> : null}
         </div>

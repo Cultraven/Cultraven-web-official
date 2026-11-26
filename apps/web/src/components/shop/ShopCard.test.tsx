@@ -7,6 +7,7 @@ vi.mock("@/components/common/CmsImage", () => ({ default: ({ src, alt, fill: _f,
 
 import { ShopCard, ShopCardSkeleton } from "./ShopCard";
 import { useCartStore } from "@/store/cart";
+import { useUiStore } from "@/store/ui";
 import { useWishlistStore } from "@/store/wishlist";
 import type { CardProduct } from "@/lib/card-info";
 
@@ -58,11 +59,12 @@ describe("ShopCard", () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ productId: "p1", slug: "raven-shirt", size: "XL", pricePaise: 219900, mrpPaise: 319900, quantity: 1 });
     expect(within(group).getByText("Added to cart ✓")).toBeTruthy();
-    // same size again → same line, quantity 2; a different size → a second line
-    fireEvent.click(within(group).getByRole("button", { name: "Add size XL to cart" }));
+    // same size again → opens the cart and adds nothing; a different size → a second line
+    fireEvent.click(within(group).getByRole("button", { name: "Size XL is in your cart, view cart" }));
+    expect(useUiStore.getState().cartOpen).toBe(true);
     fireEvent.click(within(group).getByRole("button", { name: "Add size M to cart" }));
     const after = useCartStore.getState().items;
-    expect(after.find((i) => i.size === "XL")?.quantity).toBe(2);
+    expect(after.find((i) => i.size === "XL")?.quantity).toBe(1);
     expect(after.find((i) => i.size === "M")?.pricePaise).toBe(199900);
   });
 
