@@ -27,6 +27,7 @@
 .pdp-bag:not([disabled]):active { background: var(--color-lava); color: var(--color-navy); }
 .pdp-cop:not([disabled]):active { background: var(--color-lava); }
 .pdp-bag.is-done { background: var(--color-lava); color: var(--color-navy); }
+.pdp-bag.is-done:not([disabled]):hover, .pdp-bag.is-done:not([disabled]):active { background: var(--color-lava); color: var(--color-navy); } /* stays readable under the mouse */
 
 /* ADD TO WISHLIST — text button with a heart, full-width tap target */
 .pdp-wish {
