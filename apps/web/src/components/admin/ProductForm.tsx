@@ -69,15 +69,17 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
     });
 
   // Per-color price / MRP overrides
-  type ClRow = { price: string; mrp: string };
+  type ClRow = { price: string; mrp: string; images?: string[] };
   const [colorOpt, setColorOpt] = useState<Record<string, ClRow>>(() => {
     const m: Record<string, ClRow> = {};
-    for (const o of (initialData?.colorOptions ?? []) as { color: string; pricePaise?: number; mrpPaise?: number }[]) {
-      m[o.color] = { price: o.pricePaise ? String(o.pricePaise / 100) : "", mrp: o.mrpPaise ? String(o.mrpPaise / 100) : "" };
+    for (const o of (initialData?.colorOptions ?? []) as { color: string; pricePaise?: number; mrpPaise?: number; images?: string[] }[]) {
+      m[o.color] = { price: o.pricePaise ? String(o.pricePaise / 100) : "", mrp: o.mrpPaise ? String(o.mrpPaise / 100) : "", images: o.images ?? [] };
     }
     return m;
   });
-  const setColOpt = (color: string, k: keyof ClRow, v: string) =>
+  const setColImages = (color: string, fn: (images: string[]) => string[]) =>
+    setColorOpt((m) => { const row = m[color] ?? { price: "", mrp: "" }; return { ...m, [color]: { ...row, images: fn(row.images ?? []) } }; });
+  const setColOpt = (color: string, k: "price" | "mrp", v: string) =>
     setColorOpt((m) => {
       const row = { ...(m[color] ?? { price: "", mrp: "" }), [k]: v };
       const d = parseDiscountInput(discount);
@@ -137,11 +139,13 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
     }
 
     const namedColors = colorRows.filter((c) => c.label.trim() && c.hex);
-    const colorOptions: { color: string; pricePaise?: number; mrpPaise?: number }[] = [];
+    const colorOptions: { color: string; pricePaise?: number; mrpPaise?: number; images?: string[] }[] = [];
     for (const { label } of namedColors) {
       const r = colorOpt[label];
-      if (!r || (!r.price.trim() && !r.mrp.trim())) continue;
-      const o: { color: string; pricePaise?: number; mrpPaise?: number } = { color: label };
+      const photos = (r?.images ?? []).filter(Boolean);
+      if (!r || (!r.price.trim() && !r.mrp.trim() && !photos.length)) continue;
+      const o: { color: string; pricePaise?: number; mrpPaise?: number; images?: string[] } = { color: label };
+      if (photos.length) o.images = photos;
       if (r.price.trim()) { const v = Math.round(parseFloat(r.price) * 100); if (!(v > 0)) local.push(`Color ${label}: price must be greater than 0 (or leave blank).`); else o.pricePaise = v; }
       if (r.mrp.trim()) { const v = Math.round(parseFloat(r.mrp) * 100); if (!(v > 0)) local.push(`Color ${label}: MRP must be greater than 0 (or leave blank).`); else o.mrpPaise = v; }
       if (o.mrpPaise !== undefined && o.pricePaise !== undefined && o.mrpPaise < o.pricePaise) local.push(`Color ${label}: MRP can't be lower than its price.`);
@@ -384,9 +388,9 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
 
           {/* Per-color pricing — only shown when colors are added */}
           {colorRows.filter((c) => c.label.trim()).length > 0 ? (
-            <Card title="Per-color pricing">
+            <Card title="Colors: price & photos">
               <p className="adm-hint" style={{ marginBottom: 12 }}>
-                Leave blank to use the base price. Set a different price for a limited-edition or premium color. Changes go live when you save.
+                Add photos for each color: shoppers who pick that color see them (the first one is its main photo). Leave the price blank to use the base price. Changes go live when you save.
               </p>
               <div className="adm-table-wrap">
                 <table className="adm-table">
@@ -396,6 +400,7 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
                       <th scope="col">Selling price (₹)</th>
                       <th scope="col">MRP (₹)</th>
                       <th scope="col">Discount</th>
+                      <th scope="col">Photos</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -424,6 +429,19 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
                           </td>
                           <td style={{ fontWeight: 700, whiteSpace: "nowrap", color: off > 0 ? "#15803d" : "var(--a-muted)" }}>
                             {off > 0 ? `${off}% off` : "—"}
+                          </td>
+                          <td style={{ minWidth: 180 }}>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                              {(r.images ?? []).map((url, k) => (
+                                <span key={url + k} style={{ position: "relative", display: "inline-block" }}>
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img className="adm-thumb" src={url} alt={`${label} photo ${k + 1}`} style={{ width: 40, height: 52 }} />
+                                  <button type="button" aria-label={`Remove ${label} photo ${k + 1}`} onClick={() => setColImages(label, (a) => a.filter((_, j) => j !== k))}
+                                    style={{ position: "absolute", top: -7, right: -7, width: 18, height: 18, borderRadius: 9, border: 0, background: "#b91c1c", color: "#fff", fontSize: 11, lineHeight: "18px", cursor: "pointer", padding: 0 }}>×</button>
+                                </span>
+                              ))}
+                              {(r.images?.length ?? 0) < 8 ? <MediaUploadButton onUploaded={(u) => setColImages(label, (a) => [...a, u])} onError={(m) => setErrors([m])} /> : null}
+                            </div>
                           </td>
                         </tr>
                       );

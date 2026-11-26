@@ -29,7 +29,7 @@ const ProductSchema = new mongoose.Schema(
     },
     /** Optional per-color price / MRP override. */
     colorOptions: {
-      type: [new mongoose.Schema({ color: { type: String, required: true }, pricePaise: { type: Number }, mrpPaise: { type: Number } }, { _id: false })],
+      type: [new mongoose.Schema({ color: { type: String, required: true }, pricePaise: { type: Number }, mrpPaise: { type: Number }, images: { type: [String], default: undefined } }, { _id: false })],
       default: [],
     },
     category: { type: String, required: true },

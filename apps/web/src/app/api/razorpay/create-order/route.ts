@@ -30,6 +30,7 @@ import { currentCustomer } from "@/lib/customer-auth";
 import { validateCoupon } from "@/lib/promotion-service";
 import { COD_MAX_LIMIT } from "@/lib/constants";
 import { codFeeFor, shippingFeePaise } from "@/lib/shipping";
+import { imagesForColor } from "@/lib/color-images";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 
@@ -170,7 +171,7 @@ export async function POST(req: NextRequest) {
         productId: String(doc._id),
         sku: `${doc.slug}-${size}`.slice(0, 120),
         title: doc.title,
-        image: doc.image || (doc.images && doc.images[0]) || "",
+        image: imagesForColor(doc.colorOptions, item.color)[0] || doc.image || (doc.images && doc.images[0]) || "", // the photo of the colour bought
         size,
         color: allowedColor(doc, item.color),
         quantity: item.quantity,

@@ -28,6 +28,7 @@ interface Product {
   rating: number;
   reviewCount: number;
   colors: { hex: string; label: string }[];
+  colorOptions?: { color: string; images?: string[] }[];
   sizes: string[];
   category: string;
   badge?: string;
@@ -119,6 +120,7 @@ function CategoryClientInner({ slug, categoryName }: CategoryClientProps) {
                     .filter((c: any) => c && typeof c.hex === "string" && typeof c.label === "string")
                     .map((c: any) => ({ hex: String(c.hex), label: String(c.label) }))
                 : [],
+              colorOptions: Array.isArray(p.colorOptions) ? p.colorOptions : [],
               sizes: Array.isArray(p.sizes) ? p.sizes.filter(Boolean) : [],
               category: p.category || "",
               badge: p.badge,

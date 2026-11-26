@@ -28,8 +28,8 @@ export interface PublicProduct {
   sizeOptions: PublicSizeOption[];
   /** Admin only: the raw per-size options including stock counts. */
   sizeOptionsAdmin?: SizeOption[];
-  /** Per-color price overrides (keyed by color label). */
-  colorOptions: { color: string; pricePaise?: number; mrpPaise?: number }[];
+  /** Per-color price overrides and photos (keyed by color label). */
+  colorOptions: { color: string; pricePaise?: number; mrpPaise?: number; images?: string[] }[];
   isNewArrival: boolean;
   isBestseller: boolean;
 }
@@ -69,7 +69,7 @@ export function normalizeProduct(doc: any, opts: { admin?: boolean } = {}): Publ
     sizeOptions: toPublicSizeOptions(normalizeSizeOptions(doc.sizeOptions, sizes), sizes),
     ...(opts.admin ? { sizeOptionsAdmin: normalizeSizeOptions(doc.sizeOptions, sizes) } : {}),
     colorOptions: Array.isArray(doc.colorOptions)
-      ? doc.colorOptions.filter((o: any) => o && typeof o.color === "string").map((o: any) => ({ color: o.color, ...(o.pricePaise ? { pricePaise: Number(o.pricePaise) } : {}), ...(o.mrpPaise ? { mrpPaise: Number(o.mrpPaise) } : {}) }))
+      ? doc.colorOptions.filter((o: any) => o && typeof o.color === "string").map((o: any) => ({ color: o.color, ...(o.pricePaise ? { pricePaise: Number(o.pricePaise) } : {}), ...(o.mrpPaise ? { mrpPaise: Number(o.mrpPaise) } : {}), ...(Array.isArray(o.images) && o.images.length ? { images: o.images.filter((u: any) => typeof u === "string" && u).map(String) } : {}) }))
       : [],
     isNewArrival: doc.isNewArrival === true,
     isBestseller: doc.isBestseller === true,

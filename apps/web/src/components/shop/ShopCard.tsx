@@ -12,6 +12,7 @@ import Image from "@/components/common/CmsImage";
 import { formatPriceINR } from "@shop/types";
 import { useCartStore } from "@/store/cart";
 import { useWishlisted } from "@/store/wishlist";
+import { imagesForColor } from "@/lib/color-images";
 import { cardView, isFreeSizeOnly, slugFromHref, type CardProduct } from "@/lib/card-info";
 import "@/styles/shop-card.css";
 
@@ -29,18 +30,23 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
 
   const colors = (p.colors ?? []).filter((c) => c && c.hex && c.label);
   const activeColor = selectedColor ?? colors[0] ?? null;
-  const hover = p.hoverImage && p.hoverImage !== p.image ? p.hoverImage : "";
+  // The photos of the chosen colour (if the product has them), else the product's own pictures.
+  const colorShots = imagesForColor(p.colorOptions, selectedColor?.label);
+  const photo = colorShots[0] ?? p.image;
+  const second = colorShots.length ? colorShots[1] : p.hoverImage;
+  const hover = second && second !== photo ? second : "";
+  const href = selectedColor ? `${p.href}?color=${encodeURIComponent(selectedColor.label)}` : p.href;
   const single = isFreeSizeOnly(v.sizes);
 
   const quickAdd = (size: string) => {
     const s = v.sizes.find((x) => x.size === size);
     if (!s || s.soldOut) return;
-    const color = colors[0]?.label ?? "Default";
+    const color = activeColor?.label ?? "Default"; // the colour picked on the card
     addItem({
       productId: p.id,
       slug,
       title: p.title,
-      image: p.image,
+      image: imagesForColor(p.colorOptions, color)[0] ?? p.image,
       sku: `${slug}-${size}-${color.toUpperCase().replace(/\s+/g, "-")}`,
       size,
       color,
@@ -58,8 +64,8 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
     <article className="sc" data-testid="shop-card" data-sold-out={v.soldOut ? "true" : undefined}>
       {/* ── Photo ── */}
       <div className="sc-media">
-        <Link href={p.href} className="sc-photo" aria-label={p.title} tabIndex={-1}>
-          <Image src={p.image} alt={p.title} fill sizes={SIZES_ATTR} priority={priority} className="sc-img sc-img-1" />
+        <Link href={href} className="sc-photo" aria-label={p.title} tabIndex={-1}>
+          <Image src={photo} alt={p.title} fill sizes={SIZES_ATTR} priority={priority} className="sc-img sc-img-1" />
           {hover ? <Image src={hover} alt="" aria-hidden="true" fill sizes={SIZES_ATTR} className="sc-img sc-img-2" /> : null}
         </Link>
         {v.badge ? <span className="sc-badge" data-kind={v.soldOut ? "sold" : "tag"}>{v.badge}</span> : null}
@@ -71,7 +77,7 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
       </div>
 
       {/* ── Text info ── */}
-      <Link href={p.href} className="sc-info">
+      <Link href={href} className="sc-info">
         <span className="sc-meta">
           <span className="sc-brand">CULTRAVEN</span>
           {rating ? <span className="sc-rating" aria-label={`Rated ${rating} out of 5`}>★ {rating.toFixed(1)} <i>({p.reviewCount})</i></span> : null}
@@ -147,7 +153,7 @@ export function ShopCard({ product: p, priority = false }: { product: CardProduc
             )}
           </div>
           {/* Row 2: buy now — goes straight to the product page */}
-          <Link href={p.href} className="sc-cop-btn">BUY NOW →</Link>
+          <Link href={href} className="sc-cop-btn">BUY NOW →</Link>
         </div>
       ) : (
         <div className="sc-size-row sc-size-row-sold">

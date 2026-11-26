@@ -8,6 +8,8 @@ const ColorOptionSchema = z
     color: z.string().trim().min(1).max(50),
     pricePaise: z.number().int().positive().max(100_000_000).optional(),
     mrpPaise: z.number().int().positive().max(100_000_000).optional(),
+    /** Photos of this colour; picking the colour on the website shows them (the first one is that colour's main photo). */
+    images: z.array(mediaUrl).max(8).optional(),
   })
   .refine((o) => o.pricePaise === undefined || o.mrpPaise === undefined || o.mrpPaise >= o.pricePaise, { message: "A color's MRP can't be lower than its price" });
 

@@ -16,6 +16,8 @@ export interface CardProduct {
   rating?: number;
   reviewCount?: number;
   colors?: { hex: string; label: string }[];
+  /** Photos per colour: picking a swatch on the card shows that colour. */
+  colorOptions?: { color: string; images?: string[] }[];
   sizes?: string[];
   sizeOptions?: PublicSizeOption[];
   inStock?: boolean;

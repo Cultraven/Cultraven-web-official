@@ -30,7 +30,7 @@ export default function SearchPage() {
       .then((r) => (r.ok ? r.json() : { products: [] }))
       .then((d) => setProducts((d.products ?? []).map((p: any): SearchProduct => ({
         id: p.id, title: p.title, href: p.href, image: p.image, hoverImage: p.hoverImage, pricePaise: p.pricePaise, mrpPaise: p.mrpPaise,
-        rating: p.rating, reviewCount: p.reviewCount, colors: p.colors, sizes: p.sizes, sizeOptions: p.sizeOptions, inStock: p.inStock !== false,
+        rating: p.rating, reviewCount: p.reviewCount, colors: p.colors, colorOptions: p.colorOptions, sizes: p.sizes, sizeOptions: p.sizeOptions, inStock: p.inStock !== false,
         badge: p.badge, isNewArrival: p.isNewArrival === true, category: p.category ?? "",
       }))))
       .catch(() => setProducts([]));

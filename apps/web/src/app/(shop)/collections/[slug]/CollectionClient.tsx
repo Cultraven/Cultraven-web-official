@@ -123,6 +123,7 @@ function CollectionPageClientInner({
             rating: Number(p.rating) || 0,
             reviewCount: Number(p.reviewCount) || 0,
             colors: safeColors(p),
+            colorOptions: Array.isArray(p.colorOptions) ? p.colorOptions : [],
             sizes: safeSizes(p),
             category: p.category || "T-Shirts",
             fit: p.fit || "Regular",

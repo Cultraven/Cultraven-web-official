@@ -28,6 +28,7 @@ import { useWishlisted } from "@/store/wishlist";
 import { toast } from "@/components/common/Toast";
 import { ReadMore } from "@/components/common/ReadMore";
 import { FREE_SHIPPING_LABEL } from "@/lib/constants";
+import { imagesForColor } from "@/lib/color-images";
 import { COD_MIN_LABEL, SHIPPING_FROM_LABEL } from "@/lib/shipping";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
@@ -44,6 +45,7 @@ export interface PdpProduct {
   rating: number;
   reviewCount: number;
   colors: { hex: string; label: string }[];
+  colorOptions?: { color: string; images?: string[] }[];
   sizes: string[];
   fit?: string;
   inStock?: boolean;
@@ -64,7 +66,6 @@ const MAX_QTY = 10;
 export default function ProductDetailClient({ product, related }: { product: PdpProduct; related: RelatedProduct[] }) {
   const router = useRouter();
   const slug = product.slug;
-  const GALLERY_IMAGES = product.images.map((src) => ({ type: "image" as const, src }));
   const COLORS = product.colors;
   const SIZES = effectiveSizes(product.sizes);
   const SIZE_OPTS = product.sizeOptions ?? [];
@@ -76,6 +77,16 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
 
   const [activeImage, setActiveImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState(0);
+  // A link like /products/x?color=Cherry%20Red (from a card swatch) opens that colour.
+  React.useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("color")?.toLowerCase();
+    const i = want ? COLORS.findIndex((c) => c.label.toLowerCase() === want) : -1;
+    if (i >= 0) setSelectedColor(i);
+  }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The chosen colour's own photos when it has them, else every product photo.
+  const colorShots = imagesForColor(product.colorOptions, COLORS[selectedColor]?.label);
+  const GALLERY_IMAGES = (colorShots.length ? colorShots : product.images).map((src) => ({ type: "image" as const, src }));
+  const cartImage = colorShots[0] ?? product.image;
   const [selectedSize, setSelectedSize] = useState<string | null>(SIZES.length === 1 ? SIZES[0] : null);
   const [qty, setQty] = useState(1);
   const [wishlisted, toggleWishlist] = useWishlisted({ id: product.id, title: product.title, href: `/products/${product.slug}`, image: product.image, pricePaise: product.pricePaise, mrpPaise: product.mrpPaise });
@@ -120,7 +131,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       productId: product.id,
       slug: slug,
       title: finalName,
-      image: product.image,
+      image: cartImage,
       sku: `${slug}-${selectedSize}-${(COLORS[selectedColor]?.label ?? 'default').toUpperCase().replace(/\s+/g, '-')}`,
       size: selectedSize,
       color: COLORS[selectedColor]?.label ?? "Default",
@@ -141,7 +152,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       productId: product.id,
       slug,
       title: finalName,
-      image: product.image,
+      image: cartImage,
       sku: `${slug}-${selectedSize}-${(COLORS[selectedColor]?.label ?? "default").toUpperCase().replace(/\s+/g, "-")}`,
       size: selectedSize,
       color: COLORS[selectedColor]?.label ?? "Default",
@@ -240,7 +251,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
             </p>
             <div style={{ display: "flex", gap: "0.5rem" }}>
               {COLORS.map((c, i) => (
-                <button key={i} onClick={() => setSelectedColor(i)} title={c.label} aria-label={`Colour ${c.label}`} aria-pressed={selectedColor === i} style={{ width: "40px", height: "40px", borderRadius: "0", backgroundColor: c.hex, border: `3px solid ${selectedColor === i ? "var(--color-navy)" : "var(--color-border)"}`, cursor: "pointer", padding: 0 }} />
+                <button key={i} onClick={() => { setSelectedColor(i); setActiveImage(0); }} title={c.label} aria-label={`Colour ${c.label}`} aria-pressed={selectedColor === i} style={{ width: "40px", height: "40px", borderRadius: "0", backgroundColor: c.hex, border: `3px solid ${selectedColor === i ? "var(--color-navy)" : "var(--color-border)"}`, cursor: "pointer", padding: 0 }} />
               ))}
             </div>
           </div>
@@ -320,7 +331,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
         {ACCORDIONS.map((acc) => (
           <article key={acc.id} className="pdp-detail">
             <h2>{acc.title}</h2>
-            <ReadMore lines={3}>{acc.body}</ReadMore>
+            <ReadMore lines={acc.id === "description" ? 8 : 3} style={{ whiteSpace: "pre-line" }}>{acc.body}</ReadMore>
           </article>
         ))}
       </section>
