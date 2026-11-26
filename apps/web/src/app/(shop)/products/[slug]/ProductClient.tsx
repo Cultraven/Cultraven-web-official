@@ -6,7 +6,7 @@
  * - Sticky product info panel (right side)
  * - Brand, name, price, MRP, discount, rating
  * - Color swatches with selection
- * - Size selector (XS/S/M/L/XL/XXL) with sold-out states
+ * - Size selector (the product's own sizes) with sold-out states
  * - Size guide link
  * - Quantity selector
  * - ADD TO BAG (primary) + BUY NOW + ADD TO WISHLIST

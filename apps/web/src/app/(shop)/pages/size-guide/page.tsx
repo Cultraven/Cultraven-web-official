@@ -11,8 +11,6 @@ const SIZE_CHART = {
     label: "T-Shirts, Shirts & Hoodies",
     headers: ["Size", "Chest (in)", "Shoulder (in)", "Length (in)"],
     rows: [
-      ["XS", "40", "17.5", "27"],
-      ["S", "43", "18.5", "28"],
       ["M", "46", "19.5", "29"],
       ["L", "49", "21", "30"],
       ["XL", "52", "22", "31"],
@@ -23,7 +21,6 @@ const SIZE_CHART = {
     label: "Cargos, Jeans & Trousers",
     headers: ["Size", "Waist (in)", "Hip (in)", "Inseam (in)", "Length (in)"],
     rows: [
-      ["S / 28", "28", "35", "29", "40"],
       ["M / 30", "30", "37", "29.5", "41"],
       ["L / 32", "32", "39", "30", "42"],
       ["XL / 34", "34", "41", "30.5", "43"],

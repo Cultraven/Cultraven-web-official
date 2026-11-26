@@ -75,7 +75,7 @@ interface Product {
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
 const CATEGORIES = ["T-Shirts", "Shirts", "Hoodies", "Sweatshirts", "Cargos", "Jeans", "Trousers", "Outerwear"];
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "28", "30", "32", "34", "36"];
+const SIZES = ["M", "L", "XL", "XXL", "28", "30", "32", "34", "36"];
 const FITS = ["Oversized", "Relaxed", "Regular", "Baggy"];
 const SORT_OPTIONS = [
   { value: "popular", label: "Popular" },

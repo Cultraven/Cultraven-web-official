@@ -32,7 +32,7 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
     hoverImage: initialData?.hoverImage || "",
     inStock: initialData ? initialData.inStock !== false : true,
     stockCount: String(initialData?.stockCount ?? 50),
-    sizes: initialData?.sizes?.join(", ") || "S, M, L, XL",
+    sizes: initialData?.sizes?.join(", ") || "M, L, XL",
     badge: initialData?.badge || "",
     isNewArrival: initialData?.isNewArrival === true,
     isBestseller: initialData?.isBestseller === true,
@@ -256,8 +256,8 @@ export default function ProductForm({ initialData }: { initialData?: any }) {
 
           <Card title="Variants">
             <div className="adm-form-grid">
-              <Field label="Sizes" hint={f.sizes.trim() ? "Comma separated, e.g. S, M, L, XL" : "Empty = sold as Free Size"}>
-                <input className="adm-input" value={f.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="S, M, L, XL" />
+              <Field label="Sizes" hint={f.sizes.trim() ? "Comma separated, e.g. M, L, XL" : "Empty = sold as Free Size"}>
+                <input className="adm-input" value={f.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="M, L, XL" />
               </Field>
               <Field label="Fit">
                 <select className="adm-select" value={f.fit} onChange={(e) => set("fit", e.target.value)}>
