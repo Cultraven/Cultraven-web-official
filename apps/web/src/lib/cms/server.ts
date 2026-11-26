@@ -24,6 +24,8 @@ import { Product } from "@/lib/models/Product";
 import { normalizeProduct, type PublicProduct } from "@/lib/products";
 import { normalizeMode, selectLiveSlides } from "@/lib/hero";
 import { applyReviewStats } from "@/lib/review-stats";
+import { productSlugsIn } from "@/lib/cms/product-links";
+import { effectiveSizes, normalizeSizeOptions, priceForSize, sizeAvailability } from "@/lib/size-pricing";
 
 export type CmsState = "ok" | "empty" | "error";
 export interface CmsResult<T> { state: CmsState; data: T | null }
@@ -85,8 +87,25 @@ const loadShopLook = cache(async () => {
   const doc = (await ShopLook.findOne().lean()) as any;
   if (!doc) return null;
   const { _id, __v, createdAt, updatedAt, ...look } = doc;
-  return jsonSafe(look);
+  return jsonSafe({ ...look, products: await withLiveSizes(look.products ?? []) });
 });
+
+/** Each piece of the look gets the sizes that can be bought right now, with that size's price, from the product itself. */
+async function withLiveSizes(items: any[]) {
+  const slugs = productSlugsIn(items.map((p) => p.href));
+  if (!slugs.length) return items;
+  const docs = (await Product.find({ slug: { $in: slugs } }).select("slug sizes sizeOptions inStock pricePaise mrpPaise").lean()) as any[];
+  const bySlug = new Map<string, any>(docs.map((d) => [d.slug, d]));
+  return items.map((p) => {
+    const d = bySlug.get(productSlugsIn(p.href)[0]);
+    if (!d) return p;
+    const opts = normalizeSizeOptions(d.sizeOptions, d.sizes);
+    const sizes = effectiveSizes(d.sizes)
+      .filter((s) => sizeAvailability(opts, s, d.inStock !== false).available)
+      .map((size) => ({ size, pricePaise: priceForSize(d, opts, size).pricePaise }));
+    return { ...p, pricePaise: d.pricePaise, sizes };
+  });
+}
 
 export async function getShopLook(): Promise<CmsResult<any>> {
   try {

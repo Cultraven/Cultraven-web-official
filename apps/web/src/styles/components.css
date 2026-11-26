@@ -397,18 +397,31 @@
         }
 
 /* ── components/home/ShopTheLookSection.tsx ── */
+/* The look picture is always shown whole (so the + buttons stay on the clothes) and shrinks with the window */
+.stl-grid > div:first-child { width: 100%; max-width: max(360px, 62vh); justify-self: center; align-self: start; }
 @media (max-width: 960px) {
           .stl-grid { grid-template-columns: 1fr !important; gap: 2rem !important; }
-          .stl-grid > div:first-child { max-height: 400px !important; aspect-ratio: 16/9 !important; }
+          .stl-grid > div:first-child { max-width: 460px; }
         }
-        @media (max-width: 600px) {
-          .stl-grid > div:first-child { max-height: 280px !important; }
-        }
+.stl-sizes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.stl-size { min-width: 34px; height: 34px; padding: 0 8px; border: 1.5px solid var(--color-border); border-radius: 8px; background: transparent; color: var(--color-navy); font: 800 11px/1 var(--font-sans); cursor: pointer; }
+.stl-size[aria-pressed="true"] { background: var(--color-navy); border-color: var(--color-navy); color: var(--color-cream); }
+.stl-size:focus-visible { outline: 3px solid var(--color-lava); outline-offset: 2px; }
+.stl-sizes.is-asking .stl-size { border-color: #be123c; }
+.stl-ask { display: block; margin-top: 6px; font: 700 12px/1.3 var(--font-sans); color: #be123c; }
 
 /* ── Page width: content stops growing on wide, short or zoomed-out windows, so pictures shrink with the page. Backgrounds stay full width. ── */
 :root { --page-max: clamp(1000px, 178vh, 1560px); }
 .page-x { width: 100%; max-width: var(--page-max); margin-inline: auto; }
 .page-x-wide { width: 100%; max-width: 1560px; margin-inline: auto; } /* header: never squeezed by a short window */
+
+/* ── Curved edges on every picture ── */
+:root { --radius-img: 16px; }
+.trend-photo, .cat-tile, .ugc-grid > *, .stl-grid > div:first-child, .gallery-main, .also-like-grid > a { border-radius: var(--radius-img); overflow: hidden; isolation: isolate; }
+.gallery-thumbs > button, .also-like-grid > a > div, .stl-grid a:has(> img) { border-radius: 10px; }
+.stl-grid > div:first-child a { border-radius: 50%; } /* the round "+" buttons stay round */
+.sc { border-radius: var(--radius-img) !important; }
+@media (max-width: 640px) { :root { --radius-img: 12px; } }
 
 /* ── components/home/TrendingNow.tsx ── */
 /* One scrolling row on every screen (it also moves by itself; arrows, swipe and pause are in the component) */

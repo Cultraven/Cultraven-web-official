@@ -21,7 +21,27 @@ interface LookProduct {
   image: string;
   pricePaise: number;
   color: string;
+  /** Sizes that can be bought now (from the product). Missing = a piece without a product page: sold as one size. */
+  sizes?: { size: string; pricePaise: number }[];
 }
+
+const FREE = "Free Size";
+const choicesFor = (p: LookProduct) => p.sizes ?? [{ size: FREE, pricePaise: p.pricePaise }];
+/** The picked size, or the only one there is. */
+const chosen = (p: LookProduct, picked: Record<string, string>) => {
+  const all = choicesFor(p);
+  return all.find((c) => c.size === picked[p.id]) ?? (all.length === 1 ? all[0] : undefined);
+};
+const cartLine = (p: LookProduct, c: { size: string; pricePaise: number }) => ({
+  productId: p.id,
+  slug: p.href.replace(/^\/products\//, "").split("?")[0],
+  title: p.title,
+  image: p.image,
+  sku: `${p.id}-${c.size}`,
+  size: c.size,
+  color: p.color,
+  pricePaise: c.pricePaise,
+});
 
 export interface ShopLookData {
   lookLabel: string;
@@ -34,25 +54,18 @@ const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 /** The look is loaded from the database (ShopLook). No record → section not rendered. */
 export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
   const [allAdded, setAllAdded] = useState(false);
-  const addItem = useCartStore((s) => s.addItem);
   const addItems = useCartStore((s) => s.addItems);
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [askSize, setAskSize] = useState(false);
   if (!look || look.products.length === 0) return <SectionComingSoon eyebrow="Fit check" heading="Shop The Look" text="Complete outfits you can shop in one tap are coming soon." shape="look" />;
 
-  const totalLookPrice = look.products.reduce((sum, p) => sum + p.pricePaise, 0);
+  const buyable = look.products.filter((p) => choicesFor(p).length > 0);
+  const totalLookPrice = buyable.reduce((sum, p) => sum + (chosen(p, picked)?.pricePaise ?? p.pricePaise), 0);
+  const missing = buyable.filter((p) => !chosen(p, picked));
 
   const handleBuyLook = () => {
-    addItems(
-      look.products.map((p) => ({
-        productId: p.id,
-        slug: p.href.replace(/^\/products\//, ""),
-        title: p.title,
-        image: p.image,
-        sku: `${p.id}-default`,
-        size: "Free Size",
-        color: p.color,
-        pricePaise: p.pricePaise,
-      }))
-    );
+    if (missing.length) { setAskSize(true); return; }
+    addItems(buyable.map((p) => cartLine(p, chosen(p, picked)!)));
     setAllAdded(true);
     setTimeout(() => setAllAdded(false), 2500);
   };
@@ -208,6 +221,9 @@ export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
                 product={p}
                 index={i}
                 isLast={i === look.products.length - 1}
+                picked={picked}
+                onPick={(size) => setPicked((m) => ({ ...m, [p.id]: size }))}
+                askSize={askSize}
               />
             ))}
 
@@ -252,11 +268,13 @@ export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
               <button
                 type="button"
                 onClick={handleBuyLook}
+                disabled={buyable.length === 0}
                 className={`cv-btn cv-btn-block ${allAdded ? "cv-btn-lava" : "cv-btn-navy"}`}
                 style={{ padding: "1.15rem 1.5rem" }}
               >
-                {allAdded ? `✓ ${look.products.length} ITEMS ADDED TO CART` : `BUY COMPLETE LOOK — ${fmt(totalLookPrice)}`}
+                {allAdded ? `✓ ${buyable.length} ITEMS ADDED TO CART` : buyable.length === 0 ? "SOLD OUT" : `BUY COMPLETE LOOK — ${fmt(totalLookPrice)}`}
               </button>
+              {askSize && missing.length > 0 ? <p role="alert" className="stl-ask">Choose a size for each item first.</p> : null}
 
               {/* Checkout link shown after adding */}
               {allAdded && (
@@ -279,25 +297,26 @@ export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
 function LookProductRow({
   product: p,
   isLast,
+  picked,
+  onPick,
+  askSize,
 }: {
   product: LookProduct;
   index: number;
   isLast: boolean;
+  picked: Record<string, string>;
+  onPick: (size: string) => void;
+  askSize: boolean;
 }) {
   const [added, setAdded] = useState(false);
+  const [needSize, setNeedSize] = useState(false);
+  const choices = choicesFor(p);
+  const current = chosen(p, picked);
   const addItem = useCartStore((s) => s.addItem);
 
   const handleAdd = () => {
-    addItem({
-      productId: p.id,
-      slug: p.href.replace(/^\/products\//, ""),
-      title: p.title,
-      image: p.image,
-      sku: `${p.id}-default`,
-      size: "Free Size",
-      color: p.color,
-      pricePaise: p.pricePaise,
-    });
+    if (!current) { setNeedSize(true); return; }
+    addItem(cartLine(p, current));
     setAdded(true);
     setTimeout(() => setAdded(false), 1800);
   };
@@ -369,13 +388,22 @@ function LookProductRow({
             color: "var(--color-gray)",
           }}
         >
-          {p.color} · {fmt(p.pricePaise)}
+          {p.color} · {fmt(current?.pricePaise ?? p.pricePaise)}
         </span>
+        {choices.length > 1 ? (
+          <div className={`stl-sizes${(needSize || askSize) && !current ? " is-asking" : ""}`} role="group" aria-label={`Size for ${p.title}`}>
+            {choices.map((c) => (
+              <button key={c.size} type="button" className="stl-size" aria-pressed={current?.size === c.size} aria-label={`Size ${c.size}`} onClick={() => { onPick(c.size); setNeedSize(false); }}>{c.size}</button>
+            ))}
+          </div>
+        ) : null}
+        {needSize && !current ? <span role="alert" className="stl-ask">Choose a size</span> : null}
       </div>
 
       {/* Add to cart button — wired to cart store */}
       <button
         onClick={handleAdd}
+        disabled={choices.length === 0}
         aria-label={`Add ${p.title} to cart`}
         style={{
           padding: "0.65rem 0.9rem",
@@ -395,7 +423,7 @@ function LookProductRow({
           flexShrink: 0,
         }}
       >
-        {added ? "✓ ADDED" : "+ CART"}
+        {choices.length === 0 ? "SOLD OUT" : added ? "✓ ADDED" : "+ CART"}
       </button>
     </div>
   );
