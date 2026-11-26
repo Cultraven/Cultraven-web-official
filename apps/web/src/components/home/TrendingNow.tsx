@@ -47,58 +47,21 @@ export function TrendingNow({ heading, items }: { heading?: string; items: Trend
 
 function TrendCard({ item }: { item: TrendItem }) {
   return (
-    <div
-      style={{ position: "relative", backgroundColor: "var(--color-mist)" }}
-      className="trend-card"
-    >
-      <Link
-        href={item.href}
-        style={{
-          position: "relative",
-          display: "block",
-          width: "100%",
-          aspectRatio: "3/4",
-          overflow: "hidden",
-        }}
-      >
-        <Image
-          src={item.image}
-          alt={item.alt || item.title}
-          fill
-          sizes="(max-width: 1024px) 75vw, 33vw"
-          style={{ objectFit: "cover", transition: "transform 0.65s ease" }}
-          className="trend-img"
-        />
-
-        {/* Name: plain white text on the photo; a soft fade at the bottom keeps it readable */}
-        <div aria-hidden="true" className="trend-fade" />
-        <div
-          style={{
-            position: "absolute",
-            zIndex: 1,
-            bottom: "1.1rem",
-            left: "1.25rem",
-            right: "1.25rem",
-            textAlign: "left",
-          }}
-          className="trend-bar"
-        >
-          <span
-            style={{
-              fontFamily: "var(--font-sans)",
-              fontWeight: 900,
-              fontSize: "0.85rem",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              color: "#fff",
-              textShadow: "0 1px 8px rgba(0, 0, 0, 0.35)",
-            }}
-          >
-            {item.title}
-          </span>
-        </div>
+    <div className="trend-card">
+      <Link href={item.href} style={{ display: "block" }}>
+        <span className="trend-photo">
+          <Image
+            src={item.image}
+            alt={item.alt || item.title}
+            fill
+            sizes="(max-width: 1024px) 75vw, 33vw"
+            style={{ objectFit: "cover", transition: "transform 0.65s ease" }}
+            className="trend-img"
+          />
+        </span>
+        {/* Name sits under the photo, so nothing ever tints or covers the picture */}
+        <span className="trend-bar">{item.title}</span>
       </Link>
-
     </div>
   );
 }
