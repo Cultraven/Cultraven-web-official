@@ -3,7 +3,7 @@
  *
  * Two-tier authentication:
  *  1. Superadmin — credentials from ADMIN_EMAIL / ADMIN_PASSWORD env vars → role: "superadmin"
- *  2. Admin users  — stored in User collection with role "admin" → role: "admin"
+ *  2. Stored accounts — active User with role "admin" or "superadmin" → that same role
  *
  * Both land in the same /portal-secure panel; only superadmin can manage roles.
  */
@@ -75,13 +75,14 @@ export async function POST(req: NextRequest) {
     const bcrypt = await import("bcryptjs");
 
     await connectToDatabase();
-    const user = await User.findOne({ email: email.toLowerCase(), role: "admin", status: "active" })
+    const user = await User.findOne({ email: email.toLowerCase(), role: { $in: ["admin", "superadmin"] }, status: "active" })
       .select("+passwordHash")
       .lean() as any;
 
     if (user && user.passwordHash && await bcrypt.compare(password, user.passwordHash)) {
-      const token = createToken(user.email, "admin", user._id.toString());
-      const res = NextResponse.json({ ok: true, role: "admin" });
+      const role = user.role === "superadmin" ? "superadmin" : "admin"; // only ever one of the two the query allows
+      const token = createToken(user.email, role, user._id.toString());
+      const res = NextResponse.json({ ok: true, role });
       res.cookies.set("cultraven_admin_session", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 8, path: "/" });
       res.headers.set("Cache-Control", "no-store");
       return res;

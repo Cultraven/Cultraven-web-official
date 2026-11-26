@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
       User.countDocuments({}),
       User.countDocuments({ status: "active" }),
       User.countDocuments({ status: "deleted" }),
-      User.countDocuments({ role: "admin" }),
+      User.countDocuments({ role: { $in: ["admin", "superadmin"] } }),
     ]);
 
     return NextResponse.json({
