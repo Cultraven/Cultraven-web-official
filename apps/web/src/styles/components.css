@@ -409,7 +409,7 @@
 .trend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 /* Phones/tablets: swipeable row of large cards (class rules must not be fought by inline styles) */
 @media (max-width: 1024px) {
-  .trend-grid { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin-inline: calc(-1 * clamp(1.25rem, 4vw, 5rem)); padding-inline: clamp(1.25rem, 4vw, 5rem); padding-bottom: 0.75rem; scrollbar-width: none; }
+  .trend-grid { display: flex; gap: 0.9rem; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin-inline: calc(-1 * clamp(1.25rem, 4vw, 5rem)); padding-inline: clamp(1.25rem, 4vw, 5rem); scroll-padding-inline: clamp(1.25rem, 4vw, 5rem); padding-bottom: 0.75rem; scrollbar-width: none; }
   .trend-grid::-webkit-scrollbar { display: none; }
   .trend-card { flex: 0 0 min(72vw, 340px); scroll-snap-align: start; }
 }
