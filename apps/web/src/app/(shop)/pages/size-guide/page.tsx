@@ -3,18 +3,38 @@ import { PageHero } from "@/components/common/PageHero";
 
 export const metadata: Metadata = {
   title: "Size Guide",
-  description: "Find your perfect CULTRAVEN size. Size charts for T-Shirts, Shirts, Hoodies and Bottoms. Includes fit guide and how to measure.",
+  description: "Find your perfect CULTRAVEN size. Size charts for oversized, basic and polo T-shirts and bottoms. Includes fit guide and how to measure.",
 };
 
+/** T-shirt measurements as supplied by the maker (inches). */
+const TEE_HEADERS = ["Size", "Chest (in)", "Sleeve Length (in)", "Length (in)", "Shoulder Length (in)", "Sleeve Hole (in)"];
+
 const SIZE_CHART = {
-  tops: {
-    label: "T-Shirts, Shirts & Hoodies",
-    headers: ["Size", "Chest (in)", "Shoulder (in)", "Length (in)"],
+  oversized: {
+    label: "Oversized T-Shirts",
+    headers: TEE_HEADERS,
     rows: [
-      ["M", "46", "19.5", "29"],
-      ["L", "49", "21", "30"],
-      ["XL", "52", "22", "31"],
-      ["XXL", "55", "23.5", "32"],
+      ["M", "42", "9.5", "28", "11.25", "15"],
+      ["L", "44", "10", "29", "11.5", "15.25"],
+      ["XL", "46", "10", "30", "11.5", "16"],
+    ],
+  },
+  basic: {
+    label: "Basic T-Shirts",
+    headers: TEE_HEADERS,
+    rows: [
+      ["M", "38", "7", "26", "16.5", "13"],
+      ["L", "40", "8", "27", "16.75", "13"],
+      ["XL", "42", "8.5", "28", "17.5", "14"],
+    ],
+  },
+  polo: {
+    label: "Polo T-Shirts",
+    headers: TEE_HEADERS,
+    rows: [
+      ["M", "39", "8", "27.5", "16.5", "13"],
+      ["L", "41", "8.5", "28", "17", "14"],
+      ["XL", "43", "9", "29", "18", "14"],
     ],
   },
   bottoms: {
@@ -60,6 +80,7 @@ export default function SizeGuidePage() {
         </div>
 
         {/* Size Tables */}
+        <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-navy)", marginBottom: "2rem" }}>All measurements are in inches and may vary by up to ±0.5 inch.</p>
         {Object.values(SIZE_CHART).map((chart) => (
           <div key={chart.label} style={{ marginBottom: "3rem" }}>
             <h2 style={{ fontFamily: "var(--font-heading)", fontSize: "2rem", fontWeight: 600, color: "var(--color-navy)", marginBottom: "1.25rem" }}>{chart.label}</h2>
