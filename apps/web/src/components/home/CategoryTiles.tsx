@@ -29,7 +29,7 @@ export function CategoryTiles({ strip, tiles }: { strip: StripItem[]; tiles: Til
         }}
       >
         <div
-          className="hide-scrollbar"
+          className="hide-scrollbar page-x"
           style={{
             display: "flex",
             overflowX: "auto",
@@ -46,7 +46,7 @@ export function CategoryTiles({ strip, tiles }: { strip: StripItem[]; tiles: Til
       </div>
 
       {/* ── Editorial Image Grid (LP-style clean tiles) ─────────────────────── */}
-      <div style={{ padding: "clamp(2.5rem,5vw,5rem) clamp(1rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ padding: "clamp(2.5rem,5vw,5rem) clamp(1rem,4vw,5rem)" }}>
         {/* Section heading */}
         <div style={{ marginBottom: "2rem" }}>
           <span

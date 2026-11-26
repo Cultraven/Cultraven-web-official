@@ -93,6 +93,7 @@ export function Header({ navMenu, deliveryCity: _deliveryCity = "Mumbai" }: Head
         }}
       >
         <div
+          className="page-x-wide"
           style={{
             display: "flex",
             alignItems: "center",

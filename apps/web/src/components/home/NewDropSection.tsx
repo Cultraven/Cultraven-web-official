@@ -33,7 +33,7 @@ export function NewDropSection({ content, products }: { content: NewDropContent;
         borderBottom: "1px solid var(--color-line)",
       }}
     >
-      <div style={{ paddingInline: "clamp(1rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ paddingInline: "clamp(1rem,4vw,5rem)" }}>
 
         {/* ── Editorial Header (LP style) ─────────────────────────────────── */}
         <div

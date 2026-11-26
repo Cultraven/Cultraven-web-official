@@ -83,7 +83,7 @@ export function SectionComingSoon({
       aria-label={`${heading} (coming soon)`}
       style={{ backgroundColor: tone === "mist" ? "var(--color-mist)" : "var(--color-cream)" }}
     >
-      <div className="scs-inner">
+      <div className="scs-inner page-x">
         <div className="scs-head">
           {eyebrow ? <span className="scs-eyebrow">{eyebrow}</span> : null}
           <h2 className="scs-heading">{heading}</h2>

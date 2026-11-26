@@ -63,7 +63,7 @@ export function ShopTheLookSection({ look }: { look: ShopLookData | null }) {
       aria-labelledby="stl-heading"
       style={{ backgroundColor: "var(--color-cream)", padding: "clamp(4rem,8vw,8rem) 0" }}
     >
-      <div style={{ paddingInline: "clamp(1.25rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ paddingInline: "clamp(1.25rem,4vw,5rem)" }}>
         {/* Heading */}
         <div style={{ marginBottom: "2.5rem" }}>
           <span

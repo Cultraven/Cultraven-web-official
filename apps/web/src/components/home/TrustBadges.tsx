@@ -62,7 +62,7 @@ export function TrustBadges({ badges }: TrustBadgesProps) {
       aria-label="Why shop at CULTRAVEN"
       className="cv-auto bg-[var(--color-black)] text-[var(--color-white)] border-y-4 border-[var(--color-white)]"
     >
-      <div className="container-full px-6 md:px-12 py-6">
+      <div className="page-x px-6 md:px-12 py-6">
         <ul
           role="list"
           className="flex flex-wrap justify-between gap-6"

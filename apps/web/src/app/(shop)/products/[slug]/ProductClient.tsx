@@ -166,7 +166,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
   return (
     <div style={{ backgroundColor: "var(--color-cream)", minHeight: "100dvh" }}>
       {/* Back + Breadcrumb */}
-      <div style={{ paddingInline: "clamp(1.25rem,4vw,5rem)", paddingTop: "2rem", paddingBottom: "0.5rem" }}>
+      <div className="page-x" style={{ paddingInline: "clamp(1.25rem,4vw,5rem)", paddingTop: "2rem", paddingBottom: "0.5rem" }}>
         <nav aria-label="Breadcrumb" style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
           {[{ label: "Home", href: "/" }, { label: "Shop", href: "/collections/all" }, { label: finalName }].map((c, i, arr) => (
             <React.Fragment key={i}>
@@ -178,7 +178,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       </div>
 
       {/* Main PDP grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4rem", alignItems: "start", paddingInline: "clamp(1rem,4vw,5rem)", paddingBottom: "6rem" }} className="pdp-grid">
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "4rem", alignItems: "start", paddingInline: "clamp(1rem,4vw,5rem)", paddingBottom: "6rem" }} className="pdp-grid page-x">
         {/* ── LEFT: Gallery ── */}
         <div className="gallery-container pdp-gallery-sticky">
           {/* Thumbnails (Desktop) */}
@@ -327,7 +327,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       </div>
 
       {/* ── Product details: full-width cards (description / shipping / returns), so the page never has an empty left side ── */}
-      <section className="pdp-details" aria-label="Product details">
+      <section className="pdp-details page-x" aria-label="Product details">
         {ACCORDIONS.map((acc) => (
           <article key={acc.id} className="pdp-detail">
             <h2>{acc.title}</h2>
@@ -362,7 +362,7 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
       <ProductReviews slug={slug} onSummary={onSummary} />
 
       {/* ── You May Also Like ── */}
-      <div style={{ backgroundColor: "var(--color-cream)", padding: "clamp(3rem,6vw,6rem) clamp(1.25rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ backgroundColor: "var(--color-cream)", padding: "clamp(3rem,6vw,6rem) clamp(1.25rem,4vw,5rem)" }}>
         <h2 style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(2.5rem,5vw,4.5rem)", fontWeight: 400, letterSpacing: "0.02em", color: "var(--color-navy)", marginBottom: "2rem", textTransform: "uppercase" }}>YOU MAY ALSO LIKE</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: "1.25rem" }} className="also-like-grid">
           {ALSO_LIKE.map((p) => (

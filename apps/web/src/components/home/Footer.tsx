@@ -122,7 +122,7 @@ export function Footer({ config }: FooterProps) {
             gridTemplateColumns: "1.5fr 1fr 1fr 1.5fr",
             gap: "3rem",
           }}
-          className="footer-grid"
+          className="footer-grid page-x"
         >
           {/* ── Column 1: Brand Info & Address ── */}
           <div>
@@ -367,7 +367,7 @@ export function Footer({ config }: FooterProps) {
 
         {/* ── Bottom bar ─────────────────────────────────────────────────── */}
         <div
-          className="footer-bottom"
+          className="footer-bottom page-x"
           style={{
             marginTop: "4rem",
             borderTop: "2px solid var(--color-raven)",

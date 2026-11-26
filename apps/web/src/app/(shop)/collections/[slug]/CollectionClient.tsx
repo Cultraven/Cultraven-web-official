@@ -199,7 +199,7 @@ function CollectionPageClientInner({
         </div>
       </div>
 
-      <div style={{ paddingInline: "clamp(1.25rem,4vw,5rem)", paddingBottom: "6rem" }}>
+      <div className="page-x" style={{ paddingInline: "clamp(1.25rem,4vw,5rem)", paddingBottom: "6rem" }}>
         {/* ── Controls bar ── */}
         <div className="plp-controls" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "1.5rem", borderBottom: "var(--border-thick)", borderTop: "var(--border-thick)", flexWrap: "wrap", gap: "1rem", position: "sticky", top: "72px", backgroundColor: "var(--color-cream)", zIndex: 40, marginTop: "2rem", boxShadow: "0 4px 0px rgba(23,37,69,1)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>

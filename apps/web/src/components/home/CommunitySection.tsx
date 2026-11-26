@@ -59,7 +59,7 @@ export function CommunitySection({ content, images }: { content: CommunityConten
       aria-labelledby="community-heading"
       style={{ backgroundColor: "var(--color-mist)", padding: "clamp(4rem,8vw,8rem) 0" }}
     >
-      <div style={{ paddingInline: "clamp(1.25rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ paddingInline: "clamp(1.25rem,4vw,5rem)" }}>
         {/* Header */}
         <div
           style={{

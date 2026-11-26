@@ -212,7 +212,7 @@ function CategoryClientInner({ slug, categoryName }: CategoryClientProps) {
         </p>
       </div>
 
-      <div style={{ padding: "0 clamp(1.25rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ padding: "0 clamp(1.25rem,4vw,5rem)" }}>
         {/* ── Toolbar ── */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "1.25rem 0", borderBottom: "1px solid var(--color-border)", gap: "1rem", flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>

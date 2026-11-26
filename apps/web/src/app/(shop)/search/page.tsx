@@ -63,7 +63,7 @@ export default function SearchPage() {
         </div>
       </div>
 
-      <div style={{ padding: "clamp(2rem,4vw,4rem) clamp(1.25rem,4vw,5rem)" }}>
+      <div className="page-x" style={{ padding: "clamp(2rem,4vw,4rem) clamp(1.25rem,4vw,5rem)" }}>
         {query.trim().length === 0 ? (
           <>
             <p style={{ fontFamily: "var(--font-sans)", fontWeight: 800, fontSize: "0.72rem", letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--color-navy)", marginBottom: "1.25rem" }}>TRENDING SEARCHES</p>
