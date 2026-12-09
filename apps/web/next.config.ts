@@ -74,7 +74,7 @@ const config: NextConfig = {
               "img-src 'self' data: blob: https:",
               "media-src 'self' blob: https:",
               "frame-src https://api.razorpay.com https://checkout.razorpay.com",
-              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://www.google-analytics.com https://analytics.google.com https://graph.facebook.com",
+              "connect-src 'self' https://api.razorpay.com https://lumberjack.razorpay.com https://www.google-analytics.com https://analytics.google.com https://graph.facebook.com https://www.facebook.com https://connect.facebook.net",
               "object-src 'none'",
               "frame-ancestors 'none'",
               "base-uri 'self'",

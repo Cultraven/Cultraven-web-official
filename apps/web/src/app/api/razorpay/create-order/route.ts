@@ -31,6 +31,7 @@ import { validateCoupon } from "@/lib/promotion-service";
 import { COD_MAX_LIMIT } from "@/lib/constants";
 import { codFeeFor, shippingFeePaise } from "@/lib/shipping";
 import { imagesForColor } from "@/lib/color-images";
+import { sendPurchaseForOrder } from "@/lib/meta/capi";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 
@@ -50,6 +51,13 @@ const BodySchema = z.object({
   paymentMethod: z.enum(["razorpay", "cod"]).default("razorpay"),
   couponCode: z.string().max(40).optional(),
   idempotencyKey: z.string().min(8).max(80).regex(/^[A-Za-z0-9_-]+$/).optional(),
+  /** Meta tracking: only present when the shopper accepted the cookie banner. */
+  tracking: z.object({
+    consent: z.literal(true),
+    fbp: z.string().max(100).optional(),
+    fbc: z.string().max(400).optional(),
+    sourceUrl: z.string().max(500).optional(),
+  }).optional(),
 });
 
 // ── Rate limiting (in-memory sliding window; production on several instances: use Upstash Redis) ──
@@ -238,6 +246,8 @@ export async function POST(req: NextRequest) {
       userId,
       stockReserved: reserved.reserved.length > 0,
       ...(idempotencyKey && userId !== "guest" ? { idempotencyKey } : {}),
+      // Kept so the Purchase can be sent to Meta later from the server (online payments are confirmed in another request).
+      ...(result.data.tracking ? { tracking: { consent: true, fbp: result.data.tracking.fbp, fbc: result.data.tracking.fbc, sourceUrl: result.data.tracking.sourceUrl, ip: ip === "unknown" ? undefined : ip, userAgent: (req.headers.get("user-agent") ?? "").slice(0, 500) } } : {}),
       items: finalItems,
       subtotalPaise,
       shippingPaise,
@@ -269,6 +279,7 @@ export async function POST(req: NextRequest) {
     if (paymentMethod === "cod") {
       // Emails go out after the response is sent; a mail failure can never fail or delay the order.
       after(() => notifyOrderPlaced(String(newOrder._id)));
+      after(() => sendPurchaseForOrder(String(newOrder._id))); // a confirmed Cash on Delivery order is a purchase
       return NextResponse.json({ orderId: newOrder._id }, { status: 200 });
     }
 

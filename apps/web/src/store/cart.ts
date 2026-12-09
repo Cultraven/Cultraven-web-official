@@ -9,6 +9,7 @@
 
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
+import { trackAddToCart } from "@/lib/meta/pixel";
 
 export interface CartItem {
   productId: string;
@@ -70,7 +71,8 @@ export const useCartStore = create<CartState>()(
       items: [],
       couponCode: null,
 
-      addItem: (incoming, qty = 1) =>
+      addItem: (incoming, qty = 1) => {
+        trackAddToCart([{ productId: incoming.productId, slug: incoming.slug, size: incoming.size, color: incoming.color, title: incoming.title, pricePaise: incoming.pricePaise, quantity: clampQty(qty) }]);
         set((state) => {
           const existing = state.items.find((i) => i.sku === incoming.sku || sameVariant(i, incoming));
           if (existing) {
@@ -83,9 +85,11 @@ export const useCartStore = create<CartState>()(
             };
           }
           return { items: [...state.items, { ...incoming, quantity: clampQty(qty) }] };
-        }),
+        });
+      },
 
-      addItems: (incoming) =>
+      addItems: (incoming) => {
+        trackAddToCart(incoming.map((i) => ({ productId: i.productId, slug: i.slug, size: i.size, color: i.color, title: i.title, pricePaise: i.pricePaise, quantity: 1 })));
         set((state) => {
           const items = [...state.items];
           for (const inc of incoming) {
@@ -94,7 +98,8 @@ export const useCartStore = create<CartState>()(
             else items.push({ ...inc, quantity: 1 });
           }
           return { items };
-        }),
+        });
+      },
 
       removeItem: (sku) =>
         set((state) => ({

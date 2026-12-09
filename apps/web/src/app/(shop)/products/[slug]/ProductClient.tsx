@@ -21,6 +21,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCartStore, cartSku, sameVariant, MAX_PER_LINE } from "@/store/cart";
 import { useUiStore } from "@/store/ui";
+import { trackMeta, lineData } from "@/lib/meta/pixel";
 import { useBuyNowStore } from "@/store/buyNow";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import "@/styles/pdp-cta.css";
@@ -49,6 +50,7 @@ export interface PdpProduct {
   colorOptions?: { color: string; images?: string[] }[];
   sizes: string[];
   fit?: string;
+  category?: string;
   inStock?: boolean;
   /** Per-size price overrides + sold-out / low-stock flags. */
   sizeOptions?: PublicSizeOption[];
@@ -88,6 +90,10 @@ export default function ProductDetailClient({ product, related }: { product: Pdp
   const colorShots = imagesForColor(product.colorOptions, COLORS[selectedColor]?.label);
   const GALLERY_IMAGES = (colorShots.length ? colorShots : product.images).map((src) => ({ type: "image" as const, src }));
   const cartImage = colorShots[0] ?? product.image;
+  // ViewContent: once per product page opened
+  React.useEffect(() => {
+    trackMeta("ViewContent", { ...lineData([{ productId: product.id, slug: product.slug, title: product.title, pricePaise: product.pricePaise, quantity: 1 }]), ...(product.category ? { content_category: product.category } : {}) });
+  }, [product.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [selectedSize, setSelectedSize] = useState<string | null>(SIZES.length === 1 ? SIZES[0] : null);
   const [qty, setQty] = useState(1);
   const [wishlisted, toggleWishlist] = useWishlisted({ id: product.id, title: product.title, href: `/products/${product.slug}`, image: product.image, pricePaise: product.pricePaise, mrpPaise: product.mrpPaise });

@@ -3,6 +3,7 @@ import { Archivo, Hanken_Grotesk, Noto_Sans_Devanagari } from "next/font/google"
 import "@/styles/globals.css";
 import { ChatWidgetGate } from "@/components/common/ChatWidgetGate";
 import { StoreRehydrator } from "@/components/common/StoreRehydrator";
+import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { ToastProvider } from "@/components/common/Toast";
 import { BUSINESS } from "@/lib/business";
 import { FREE_SHIPPING_LABEL } from "@/lib/constants";
@@ -186,6 +187,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SocialLinksProvider links={socialLinks}>
           <ToastProvider>
             <StoreRehydrator />
+            <MetaPixel />
             {children}
             <ChatWidgetGate />
           </ToastProvider>

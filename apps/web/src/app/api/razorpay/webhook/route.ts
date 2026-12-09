@@ -18,6 +18,7 @@ import { notifyOrderPlaced } from "@/lib/order-notify";
 import { getWebhookSecretAsync, verifyWebhookSignature } from "@/lib/razorpay";
 import { connectToDatabase } from "@/lib/db";
 import { Order } from "@/lib/models/Order";
+import { sendPurchaseForOrder } from "@/lib/meta/capi";
 import { Product } from "@/lib/models/Product";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
@@ -86,6 +87,7 @@ async function handlePaymentCaptured(payload: RazorpayWebhookPayload) {
     // Never overwrite "paid"
     if (order.paymentStatus === "paid") {
       console.log(`[webhook] Order ${payment.order_id} is already paid. Ignoring.`);
+      await sendPurchaseForOrder(String(order._id)); // retries a Meta send that failed earlier; does nothing if already sent
       return;
     }
 
@@ -126,6 +128,7 @@ async function handlePaymentCaptured(payload: RazorpayWebhookPayload) {
     );
     console.log(`[webhook] Order ${payment.order_id} marked as paid and inventory deducted`);
     await notifyOrderPlaced(String(order._id));
+    await sendPurchaseForOrder(String(order._id)); // webhook is signature-checked; only the first confirmation reaches Meta
   } catch (err) {
     console.error("[webhook] Failed to handle payment captured:", err);
   }

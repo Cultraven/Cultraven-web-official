@@ -7,6 +7,7 @@ import React, { useState, useEffect, useDeferredValue, useMemo, useRef } from "r
 import Link from "next/link";
 import { ShopCard } from "@/components/shop/ShopCard";
 import type { CardProduct } from "@/lib/card-info";
+import { trackMeta } from "@/lib/meta/pixel";
 
 const TRENDING = ["Oversized T-Shirts", "Cargos", "Hoodies", "New Arrivals", "Black", "Streetwear"];
 
@@ -42,6 +43,15 @@ export default function SearchPage() {
     if (q.length < 2) return [];
     return products.filter((p) => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
   }, [products, deferredQuery]);
+
+  // Search: once per distinct search, after the shopper pauses typing
+  const searched = useRef("");
+  useEffect(() => {
+    const q = deferredQuery.trim();
+    if (q.length < 2 || q.toLowerCase() === searched.current) return;
+    const t = setTimeout(() => { searched.current = q.toLowerCase(); trackMeta("Search", { search_string: q }); }, 1200);
+    return () => clearTimeout(t);
+  }, [deferredQuery]);
 
   return (
     <div style={{ backgroundColor: "var(--color-cream)", minHeight: "100dvh" }}>

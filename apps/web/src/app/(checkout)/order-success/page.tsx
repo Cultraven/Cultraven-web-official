@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 import { CUSTOMER_COOKIE, verifyCustomerToken } from "@/lib/customer-auth";
 import { getSmtpSettings } from "@/lib/mailer";
 import OrderSuccessClient, { type OrderSummary } from "./OrderSuccessClient";
+import { orderPurchaseData, purchaseEventId } from "@/lib/meta/capi";
+import type { MetaCustomData } from "@/lib/meta/config";
 
 interface Props {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -20,6 +22,7 @@ export default async function OrderSuccessPage({ searchParams }: Props) {
   let orderData = null;
   let summary: OrderSummary | null = null;
   let emailOn = false;
+  let purchase: { eventId: string; data: MetaCustomData } | null = null;
 
   if (orderId) {
     try {
@@ -59,6 +62,8 @@ export default async function OrderSuccessPage({ searchParams }: Props) {
           };
         }
         isConfirmed = order.paymentMethod === "cod" ? true : order.paymentStatus === "paid";
+        // Meta Purchase (browser copy): only for the confirmed order's own customer, with the same event id the server uses.
+        if (isConfirmed && session && order.userId === session.userId) purchase = { eventId: purchaseEventId(String(order._id)), data: orderPurchaseData(order) };
       }
     } catch (err) {
       console.error("Failed to verify order:", err);
@@ -78,6 +83,7 @@ export default async function OrderSuccessPage({ searchParams }: Props) {
         orderData={orderData}
         summary={summary}
         emailOn={emailOn}
+        purchase={purchase}
       />
     </Suspense>
   );

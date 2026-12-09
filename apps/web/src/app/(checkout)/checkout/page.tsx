@@ -22,6 +22,7 @@ import { FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT } from "@/lib/constants";
 import { codFeeFor, shippingFeePaise } from "@/lib/shipping";
 import { canonicalState, firstAddressError, validateAddress, type AddressValues } from "@/lib/address-validation";
 import { AddressFields } from "@/components/address/AddressFields";
+import { trackMeta, lineData, metaBrowserIds, hasConsent } from "@/lib/meta/pixel";
 import { useAddressDraft, type AddressDraft, type AddressLabel } from "@/components/address/useAddressDraft";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
@@ -61,6 +62,14 @@ export default function CheckoutPage() {
     if (items.length === 0) router.replace(buyNow ? "/collections/all" : "/cart");
   }, [buyNow, items.length, router]);
 
+  // InitiateCheckout: once when the checkout opens with something to buy
+  const startedCheckout = useRef(false);
+  useEffect(() => {
+    if (buyNow === null || items.length === 0 || startedCheckout.current) return;
+    startedCheckout.current = true;
+    trackMeta("InitiateCheckout", lineData(items.map((i) => ({ productId: i.productId, slug: i.slug, size: i.size, color: i.color, title: i.title, pricePaise: i.pricePaise, quantity: i.quantity }))));
+  }, [buyNow, items]);
+
   // ── Account, addresses, payment options ──
   const [me, setMe] = useState<{ email: string; firstName: string; lastName: string } | null>(null);
   const [addresses, setAddresses] = useState<Addr[] | null>(null);
@@ -85,6 +94,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const idemKey = useRef<string>("");
   const placed = useRef(false);
+  const paymentInfoSent = useRef(false);
   const inflight = useRef(false); // synchronous guard: two clicks in one tick can't both pass `placing`
   const savedKey = useRef("");
   const stash = useRef<AddressDraft | null>(null); // a half-typed new address survives a detour to "Edit"
@@ -229,6 +239,11 @@ export default function CheckoutPage() {
     setPlacing(true);
     setError("");
     if (!idemKey.current) idemKey.current = crypto.randomUUID();
+    // AddPaymentInfo: the shopper confirmed their payment choice (once per order attempt)
+    if (!paymentInfoSent.current) {
+      paymentInfoSent.current = true;
+      trackMeta("AddPaymentInfo", lineData(items.map((i) => ({ productId: i.productId, slug: i.slug, size: i.size, color: i.color, title: i.title, pricePaise: i.pricePaise, quantity: i.quantity }))));
+    }
     const done = () => { inflight.current = false; setPlacing(false); };
     try {
       // Save a new address to the book first (best-effort — never blocks the order; never duplicated on retry).
@@ -249,6 +264,8 @@ export default function CheckoutPage() {
           paymentMethod: method,
           couponCode: couponCode || undefined,
           idempotencyKey: idemKey.current,
+          // lets the server report the Purchase to Meta once the order is confirmed (only when the shopper accepted cookies)
+          ...(hasConsent() ? { tracking: { consent: true, ...metaBrowserIds(), sourceUrl: window.location.origin + "/order-success" } } : {}),
         }),
       });
       const data = await res.json().catch(() => ({}));

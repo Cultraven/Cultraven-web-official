@@ -5,6 +5,8 @@ import { settleCartAfterOrder } from "@/lib/after-purchase";
 import Confetti from "react-confetti";
 import "@/styles/orders.css";
 import { mailtoLink, supportConfig, whatsappLink } from "@/lib/support";
+import { trackMeta } from "@/lib/meta/pixel";
+import type { MetaCustomData } from "@/lib/meta/config";
 
 export interface OrderSummary {
   number: string;
@@ -22,9 +24,11 @@ interface Props {
   paymentId?: string;
   isConfirmed: boolean;
   orderData: { email: string; amountPaise: number } | null;
+  /** Set by the server only for a confirmed order (COD placed, or online payment verified). */
+  purchase?: { eventId: string; data: MetaCustomData } | null;
 }
 
-export default function OrderSuccessClient({ orderId, paymentId, isConfirmed, orderData, summary, emailOn }: Props) {
+export default function OrderSuccessClient({ orderId, paymentId, isConfirmed, orderData, summary, emailOn, purchase }: Props) {
 
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
   const [showConfetti, setShowConfetti] = useState(false);
@@ -32,6 +36,16 @@ export default function OrderSuccessClient({ orderId, paymentId, isConfirmed, or
   const amountPaise = orderData?.amountPaise || 0;
   const email = orderData?.email || "";
   const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
+
+  // Meta Purchase (browser copy). The server sends the same event id to the Conversions API; a refresh never counts twice.
+  useEffect(() => {
+    if (!isConfirmed || !purchase) return;
+    const key = `meta_purchase_${purchase.eventId}`;
+    try { if (localStorage.getItem(key)) return; } catch { /* storage blocked: Meta still drops the repeat by event id */ }
+    if (trackMeta("Purchase", purchase.data, { eventId: purchase.eventId, server: false })) {
+      try { localStorage.setItem(key, "1"); } catch { /* ignore */ }
+    }
+  }, [isConfirmed, purchase]);
 
   useEffect(() => {
     // BUY NOW takes only the bought item out of the cart; a normal checkout empties it. Once per order, and only for a confirmed order.

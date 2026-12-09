@@ -76,6 +76,10 @@ export interface IOrder extends Document {
   stockReleasedAt?: Date | null;
   /** Client-generated key so a double-click / retry can't create two orders. */
   idempotencyKey?: string;
+  /** Meta tracking: what the shopper agreed to and the browser ids captured when the order was placed. */
+  tracking?: { consent: boolean; fbp?: string; fbc?: string; ip?: string; userAgent?: string; sourceUrl?: string };
+  /** Set (atomically) when the Purchase was sent to Meta, so it is sent once per order. */
+  metaPurchaseSentAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -150,6 +154,18 @@ const OrderSchema = new Schema<IOrder>(
     stockReserved: { type: Boolean, default: false },
     stockReleasedAt: { type: Date, default: null },
     idempotencyKey: { type: String, maxlength: 80 },
+    tracking: {
+      type: new Schema({
+        consent: { type: Boolean, default: false },
+        fbp: { type: String, maxlength: 100 },
+        fbc: { type: String, maxlength: 400 },
+        ip: { type: String, maxlength: 64 },
+        userAgent: { type: String, maxlength: 500 },
+        sourceUrl: { type: String, maxlength: 500 },
+      }, { _id: false }),
+      default: undefined,
+    },
+    metaPurchaseSentAt: { type: Date, default: null },
   },
   {
     timestamps: true,
