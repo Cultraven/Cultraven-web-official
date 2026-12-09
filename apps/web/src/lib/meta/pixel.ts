@@ -6,14 +6,19 @@
  *  - Every event gets one event id. The same id goes to the Pixel (eventID) and to our server
  *    (/api/meta/event -> Conversions API), so Meta counts the pair once (deduplication).
  */
-import { CONSENT_KEY, META_PIXEL_ID, META_CURRENCY, metaContentId, rupees, type ContentRef, type MetaCustomData, type MetaEventName } from "./config";
+import { META_PIXEL_ID, META_CURRENCY, metaContentId, rupees, type ContentRef, type MetaCustomData, type MetaEventName } from "./config";
 
 declare global {
   interface Window { fbq?: any; _fbq?: any }
 }
 
+/**
+ * Tracking is automatic (the site has no cookie banner). The one exception is a visitor whose browser sends the
+ * "Global Privacy Control" signal: that is an explicit opt-out and is respected.
+ */
 export function hasConsent(): boolean {
-  try { return localStorage.getItem(CONSENT_KEY) === "accepted"; } catch { return false; }
+  if (typeof navigator === "undefined") return false;
+  try { return (navigator as any).globalPrivacyControl !== true; } catch { return true; }
 }
 
 /** Public pages only: the admin and delivery areas are never tracked. */
@@ -40,12 +45,11 @@ export function loadPixel(): boolean {
   return true;
 }
 
-let granted = false;
 /** Loads the Pixel and, only for a visitor who accepted the cookie banner, switches tracking on. */
 export function ensurePixel(): boolean {
   if (typeof window === "undefined" || !loadPixel()) return false;
   if (!hasConsent()) return false;
-  if (!granted) { granted = true; window.fbq("consent", "grant"); }
+  if (!window.fbq.__granted) { window.fbq.__granted = true; window.fbq("consent", "grant"); }
   return true;
 }
 

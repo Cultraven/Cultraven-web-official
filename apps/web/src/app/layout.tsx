@@ -158,7 +158,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
-        {/* Analytics: nothing loads until the visitor consents (cookie banner dispatches "cookie_consent") */}
+        {/* Analytics start automatically on every visit (there is no cookie banner) */}
         <script
           id="ga4-init"
           dangerouslySetInnerHTML={{
@@ -176,8 +176,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   document.head.appendChild(s);
                   gtag('js', new Date()); gtag('config', id);
                 }
-                window.addEventListener('cookie_consent', function (e) { if (e.detail && e.detail.accepted) start(); });
-                try { if (localStorage.getItem('cultraven_cookie_consent') === 'accepted') start(); } catch (e) {}
+                try { if (navigator.globalPrivacyControl === true) return; } catch (e) {}
+                start();
               })();
             `,
           }}

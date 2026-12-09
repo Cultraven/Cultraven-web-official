@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/home/AnnouncementBar";
 import { Header } from "@/components/home/Header";
 import { Footer } from "@/components/home/Footer";
-import { CookieConsentBanner } from "@/components/common/CookieConsentBanner";
 import { PageBackBar } from "@/components/common/PageBackBar";
 import { ReviewPrompt } from "@/components/reviews/ReviewPrompt";
 import { getCmsSection } from "@/lib/cms/server";
@@ -56,7 +55,6 @@ export async function SiteChrome({ children }: { children: ReactNode }) {
       </main>
       <Footer config={footerData as any} />
       <ReviewPrompt />
-      <CookieConsentBanner />
     </>
   );
 }

@@ -12,9 +12,6 @@ export const META_PIXEL_ID = /^\d{10,20}$/.test(id) ? id : DEFAULT_PIXEL_ID;
 
 export const META_CURRENCY = "INR";
 
-/** The cookie banner stores the visitor's choice here ("accepted" / "declined"). Nothing is sent to Meta without "accepted". */
-export const CONSENT_KEY = "cultraven_cookie_consent";
-
 /**
  * What the Meta catalog calls a product. Must match the "id" column of the catalog feed:
  *   "id"      the product's database id (default)
