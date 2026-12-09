@@ -25,8 +25,8 @@ export function hasConsent(): boolean {
 export const isTrackedPath = (path: string) => !/^\/(portal-|dev(\/|$)|api(\/|$))/.test(path);
 
 /**
- * Install Meta's standard loader once (idempotent), with consent REVOKED: the Pixel is present on the page (Meta's tools and the
- * Pixel Helper can see it) but sends no events and sets no cookies until the visitor accepts the cookie banner.
+ * Install Meta's standard loader once (idempotent). A visitor who sent the Global Privacy Control opt-out gets the Pixel with consent
+ * revoked: present, but no events and no cookies.
  */
 export function loadPixel(): boolean {
   if (typeof window === "undefined") return false;
@@ -40,17 +40,15 @@ export function loadPixel(): boolean {
   s.async = true;
   s.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(s);
-  window.fbq("consent", "revoke");
+  if (!hasConsent()) window.fbq("consent", "revoke"); // an opted-out visitor (Global Privacy Control): present but silent
   window.fbq("init", META_PIXEL_ID);
   return true;
 }
 
-/** Loads the Pixel and, only for a visitor who accepted the cookie banner, switches tracking on. */
+/** Loads the Pixel for a visitor who has not opted out. */
 export function ensurePixel(): boolean {
-  if (typeof window === "undefined" || !loadPixel()) return false;
-  if (!hasConsent()) return false;
-  if (!window.fbq.__granted) { window.fbq.__granted = true; window.fbq("consent", "grant"); }
-  return true;
+  if (typeof window === "undefined" || !hasConsent()) return false;
+  return loadPixel();
 }
 
 function cookie(name: string): string {
