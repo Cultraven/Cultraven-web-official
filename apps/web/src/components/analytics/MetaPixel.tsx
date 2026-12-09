@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { ensurePixel, hasConsent, isTrackedPath, trackMeta } from "@/lib/meta/pixel";
+import { ensurePixel, hasConsent, isTrackedPath, loadPixel, trackMeta } from "@/lib/meta/pixel";
 
 export function MetaPixel() {
   const path = usePathname() ?? "/";
@@ -17,6 +17,9 @@ export function MetaPixel() {
     last.current = p;
     trackMeta("PageView");
   };
+
+  // The Pixel is on every public page from the first visit (silent until the banner is accepted)
+  useEffect(() => { if (isTrackedPath(path)) loadPixel(); }, [path]);
 
   // every page / client-side navigation
   useEffect(() => { pageView(path); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps

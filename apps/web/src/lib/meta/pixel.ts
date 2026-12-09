@@ -19,9 +19,12 @@ export function hasConsent(): boolean {
 /** Public pages only: the admin and delivery areas are never tracked. */
 export const isTrackedPath = (path: string) => !/^\/(portal-|dev(\/|$)|api(\/|$))/.test(path);
 
-/** Install Meta's standard loader once (idempotent). Safe to call on every event. */
-export function ensurePixel(): boolean {
-  if (typeof window === "undefined" || !hasConsent()) return false;
+/**
+ * Install Meta's standard loader once (idempotent), with consent REVOKED: the Pixel is present on the page (Meta's tools and the
+ * Pixel Helper can see it) but sends no events and sets no cookies until the visitor accepts the cookie banner.
+ */
+export function loadPixel(): boolean {
+  if (typeof window === "undefined") return false;
   if (window.fbq) return true;
   const n: any = (window.fbq = function (...args: unknown[]) {
     n.callMethod ? n.callMethod(...args) : n.queue.push(args);
@@ -32,7 +35,17 @@ export function ensurePixel(): boolean {
   s.async = true;
   s.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(s);
+  window.fbq("consent", "revoke");
   window.fbq("init", META_PIXEL_ID);
+  return true;
+}
+
+let granted = false;
+/** Loads the Pixel and, only for a visitor who accepted the cookie banner, switches tracking on. */
+export function ensurePixel(): boolean {
+  if (typeof window === "undefined" || !loadPixel()) return false;
+  if (!hasConsent()) return false;
+  if (!granted) { granted = true; window.fbq("consent", "grant"); }
   return true;
 }
 

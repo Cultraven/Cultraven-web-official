@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { trackMeta, trackAddToCart, isTrackedPath } from "./pixel";
+import { trackMeta, trackAddToCart, isTrackedPath, loadPixel } from "./pixel";
 
 const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
 beforeEach(() => {
@@ -13,13 +13,21 @@ afterEach(() => vi.unstubAllGlobals());
 const calls = () => ((window as any).fbq?.queue ?? []).map((a: any) => [...a]);
 
 describe("Meta Pixel in the browser", () => {
-  it("does nothing until the visitor accepts cookies", () => {
+  it("sends nothing until the visitor accepts cookies (the Pixel itself can be present, with consent revoked)", () => {
     expect(trackMeta("PageView")).toBe("");
-    expect(window.fbq).toBeUndefined();
     expect(fetchMock).not.toHaveBeenCalled();
     localStorage.setItem("cultraven_cookie_consent", "declined");
     expect(trackMeta("PageView")).toBe("");
-    expect(document.querySelector('script[src*="fbevents.js"]')).toBeNull();
+    expect(calls().some((c: any[]) => c[0] === "track")).toBe(false);
+    expect(calls().some((c: any[]) => c[0] === "consent" && c[1] === "grant")).toBe(false);
+  });
+
+  it("loadPixel installs the Pixel with consent revoked so Meta's tools can detect it", () => {
+    loadPixel();
+    const q = calls();
+    expect(q[0]).toEqual(["consent", "revoke"]);
+    expect(q[1]).toEqual(["init", "2253361212732010"]);
+    expect(document.querySelectorAll('script[src*="fbevents.js"]')).toHaveLength(1);
   });
 
   it("after consent: installs the Pixel once and sends the same event id to the Pixel and to our server", () => {
@@ -28,8 +36,10 @@ describe("Meta Pixel in the browser", () => {
     trackMeta("PageView");
     expect(document.querySelectorAll('script[src*="fbevents.js"]')).toHaveLength(1);
     const q = calls();
-    expect(q[0]).toEqual(["init", "2253361212732010"]);
-    expect(q[1]).toEqual(["track", "ViewContent", { value: 1299, content_ids: ["p1"], currency: "INR" }, { eventID: id }]);
+    expect(q[0]).toEqual(["consent", "revoke"]);
+    expect(q[1]).toEqual(["init", "2253361212732010"]);
+    expect(q[2]).toEqual(["consent", "grant"]);
+    expect(q[3]).toEqual(["track", "ViewContent", { value: 1299, content_ids: ["p1"], currency: "INR" }, { eventID: id }]);
     const body = JSON.parse((fetchMock.mock.calls[0] as any)[1].body);
     expect(body).toMatchObject({ event: "ViewContent", id });
   });
