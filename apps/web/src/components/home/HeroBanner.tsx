@@ -11,7 +11,7 @@ interface HeroBannerProps {
   siteUrl?: string;
 }
 
-const DEFAULT_INTERVAL_MS = 3000;
+const DEFAULT_INTERVAL_MS = 4000;
 
 export function HeroBanner({ slides }: HeroBannerProps) {
   const [active, setActive] = useState(0);
@@ -26,10 +26,6 @@ export function HeroBanner({ slides }: HeroBannerProps) {
 
   const next = useCallback(() => {
     goTo((active + 1) % slides.length);
-  }, [active, slides.length, goTo]);
-
-  const previous = useCallback(() => {
-    goTo((active - 1 + slides.length) % slides.length);
   }, [active, slides.length, goTo]);
 
   const activeDuration = slides[active]?.durationMs ?? DEFAULT_INTERVAL_MS;
@@ -69,75 +65,6 @@ export function HeroBanner({ slides }: HeroBannerProps) {
       {slides.map((s, i) => (
         <SlideLayer key={s.id} slide={s} index={i} visible={i === active} isPrev={i === prev} />
       ))}
-
-      {/* ── Prev / Next arrows ───────────────────────────────────────────── */}
-      {slides.length > 1 && (
-        <>
-          <button
-            className="hero-arrow"
-            onClick={previous}
-            aria-label="Previous slide"
-            style={{
-              position: "absolute",
-              left: "clamp(1rem,3vw,3rem)",
-              top: "50%",
-              transform: "translateY(-50%)",
-              zIndex: 20,
-              width: "52px",
-              height: "52px",
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-              opacity: 0.8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-              filter: "drop-shadow(0 1px 4px rgba(0,0,0,0.55))",
-              transition: "opacity 0.2s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.opacity = "1"; }}
-            onMouseLeave={e => { e.currentTarget.style.opacity = "0.8"; }}
-          >
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-
-          <button
-            className="hero-arrow"
-            onClick={next}
-            aria-label="Next slide"
-            style={{
-              position: "absolute",
-              right: "clamp(1rem,3vw,3rem)",
-              top: "50%",
-              transform: "translateY(-50%)",
-              zIndex: 20,
-              width: "52px",
-              height: "52px",
-              background: "transparent",
-              border: "none",
-              padding: 0,
-              cursor: "pointer",
-              opacity: 0.8,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              color: "#fff",
-              filter: "drop-shadow(0 1px 4px rgba(0,0,0,0.55))",
-              transition: "opacity 0.2s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.opacity = "1"; }}
-            onMouseLeave={e => { e.currentTarget.style.opacity = "0.8"; }}
-          >
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </>
-      )}
 
       {/* ── Dot indicators ───────────────────────────────────────────────── */}
       {slides.length > 1 && (

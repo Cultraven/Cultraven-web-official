@@ -556,7 +556,6 @@ html[data-menu-open] .chat-panel { display: none !important; }
   .hero-ctas > a { flex: 0 0 auto; justify-content: center; padding-inline: 2rem !important; white-space: nowrap; }
   .hero-dots { bottom: 1rem !important; }
   .hero-scroll { display: none !important; }
-  .hero-arrow { width: 40px !important; height: 40px !important; }
 }
 
 /* ── Phones only: "Read more" for long text (components/common/ReadMore.tsx) and photo framing ── */
