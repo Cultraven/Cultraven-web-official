@@ -587,10 +587,11 @@ html[data-menu-open] .chat-panel { display: none !important; }
 .nl-done { margin: 0; font: 800 1rem var(--font-sans); letter-spacing: 0.04em; color: #f5f1e8; }
 .nl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 768px), (max-aspect-ratio: 11/10) {
-  .nl-band { display: block; min-height: 0; aspect-ratio: 3 / 4; max-height: 760px; }
+  /* phone / upright tablet: words on top, the picture of the people in its own strip at the bottom (no empty gap) */
+  .nl-band { display: block; min-height: 0; padding-bottom: 75vw; }
   .nl-bg-wide { display: none; }
-  .nl-bg-phone { display: block; }
-  .nl-copy { max-width: none; padding: 2.5rem 1.25rem 1rem; }
+  .nl-bg-phone { display: block; inset: auto 0 0 0; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: center bottom; }
+  .nl-copy { max-width: none; padding: 2.75rem 1.25rem 0.5rem; }
   .nl-title { font-size: clamp(2.2rem, 10vw, 3.2rem); }
   .nl-btn { flex: 1 1 100%; }
 }
