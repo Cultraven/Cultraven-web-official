@@ -226,67 +226,25 @@ function SlideLayer({ slide: s, index, visible, isPrev }: { slide: HeroSlide; in
         }}
       />
 
-      {/* Content */}
-      <div
-        className="hero-copy"
-        style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: 10,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "flex-end",
-          padding: "clamp(2rem,5vw,5rem)",
-          paddingBottom: "clamp(4rem,8vw,8rem)",
-          maxWidth: "820px",
-        }}
-      >
-        {/* Overline */}
-        {s.eyebrow ? (
-        <div style={{ display: "inline-flex", alignItems: "center", gap: "10px", marginBottom: "1.25rem" }}>
-          <span style={{ width: "32px", height: "2px", backgroundColor: "var(--color-lava)", display: "block", flexShrink: 0 }} />
-          <span style={{
-            fontFamily: "var(--font-sans)", fontSize: "11px", fontWeight: 800,
-            letterSpacing: "0.22em", textTransform: "uppercase", color: "var(--color-lava)",
-          }}>
-            {s.eyebrow}
-          </span>
-        </div>
-        ) : null}
+      {/* Content (layout lives in styles/components.css: centred left on wide screens, at the top on phones) */}
+      <div className="hero-copy">
+        {s.eyebrow ? <p className="hero-eyebrow">{s.eyebrow}</p> : null}
 
-        {/* Headline */}
-        <h1 style={{
-          fontFamily: "var(--font-heading)", fontWeight: 400,
-          fontSize: "clamp(3.2rem,9vw,8rem)", lineHeight: 0.9,
-          letterSpacing: "0.01em", textTransform: "uppercase",
-          color: s.textColor || "#FFFFFF", marginBottom: "1.25rem",
-        }}>
+        <h1 className="hero-title" style={{ color: s.textColor || "#FFFFFF" }}>
           {headlineLines.map((line, i) => (
             <React.Fragment key={i}>{i > 0 && <br />}{line}</React.Fragment>
           ))}
         </h1>
 
-        {/* Sub copy */}
-        {s.subheadline && (
-          <p style={{
-            fontFamily: "var(--font-sans)", fontSize: "clamp(0.85rem,1.4vw,1rem)",
-            fontWeight: 500, color: "rgba(255,255,255,0.8)",
-            marginBottom: "2rem", lineHeight: 1.6, maxWidth: "400px",
-          }}>
-            {s.subheadline}
-          </p>
-        )}
+        {s.subheadline ? <p className="hero-sub">{s.subheadline}</p> : null}
 
-        {/* CTAs — shared theme buttons (see styles/theme-ui.css) */}
-        <div className="hero-ctas" style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
-          <Link href={s.ctaHref || "/collections/new-in"} className="cv-btn cv-btn-lava">
+        {/* CTA — shared theme button (see styles/theme-ui.css) */}
+        <div className="hero-ctas">
+          <Link href={s.ctaHref || "/collections/new-in"} className="cv-btn cv-btn-light">
             {s.ctaLabel || "Shop Now"}
             <svg className="cv-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" aria-hidden="true">
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
-          </Link>
-          <Link href="/collections/all" className="cv-btn cv-btn-ghost-light">
-            View All
           </Link>
         </div>
       </div>

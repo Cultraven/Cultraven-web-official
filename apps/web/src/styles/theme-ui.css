@@ -28,6 +28,10 @@
 .cv-btn-ghost-light { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(6px); box-shadow: 5px 5px 0 0 rgba(0, 0, 0, 0.35); }
 .cv-btn-ghost-light:hover { background: var(--color-cream); color: var(--color-navy); border-color: var(--color-cream); transform: translate(-2px, -2px); box-shadow: 7px 7px 0 0 var(--color-lava); }
 
+/* white button on the dark hero */
+.cv-btn-light { background: #fff; color: #0b0b14; border-color: #fff; box-shadow: none; }
+.cv-btn-light:hover { background: var(--color-lava); border-color: var(--color-lava); color: var(--color-navy); }
+
 .cv-btn-sm { padding: 0.72rem 1.25rem; font-size: 0.75rem; }
 .cv-btn-sm.cv-btn-lava { box-shadow: 3px 3px 0 0 var(--color-navy); }
 .cv-btn-sm.cv-btn-navy { box-shadow: 3px 3px 0 0 var(--color-lava); }
