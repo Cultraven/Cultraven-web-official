@@ -81,12 +81,13 @@ export function validateSlides(raw: unknown): { slides: HeroSlideInput[]; errors
     const label = `Slide ${i + 1}`;
     const type: "image" | "video" = r?.type === "video" ? "video" : "image";
     const srcDesktop = str(r?.srcDesktop, 2048);
-    const srcMobile = ""; // one hero media for every device — any previously stored mobile URL is cleared on save
+    const srcMobile = type === "image" ? str(r?.srcMobile, 2048) : ""; // optional upright picture for phones and upright tablets (image slides only)
     const posterSrc = str(r?.posterSrc, 2048);
 
     if (!srcDesktop) errors.push(`${label}: desktop ${type} is required`);
     if (!isSafeMediaUrl(srcDesktop, false)) errors.push(`${label}: desktop media URL is invalid (https:// or uploaded file only)`);
     if (!isSafeMediaUrl(posterSrc)) errors.push(`${label}: poster URL is invalid`);
+    if (!isSafeMediaUrl(srcMobile)) errors.push(`${label}: phone picture URL is invalid (https:// or uploaded file only)`);
     if (type === "video") {
       if (srcDesktop && !VIDEO_EXT.test(srcDesktop)) errors.push(`${label}: desktop video must be .mp4 or .webm`);
     }

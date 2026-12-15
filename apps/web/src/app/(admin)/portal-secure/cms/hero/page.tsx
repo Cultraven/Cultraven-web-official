@@ -198,6 +198,7 @@ export default function AdminCmsHeroPage() {
               <Field label="Visible on website"><div style={{ height: 38, display: "flex", alignItems: "center" }}><Switch checked={form.active} onChange={(v) => setF("active", v)} label="Visible" /></div></Field>
 
               <MediaField label={`Hero ${form.type} (all devices)`} hint={form.type === "video" ? "MP4 / WebM, up to 40 MB" : "JPG / PNG / WebP / AVIF, up to 10 MB"} value={form.srcDesktop} kind={form.type} poster={form.posterSrc} onChange={(u) => setF("srcDesktop", u)} onError={(m) => setFormErrors([m])} />
+              {form.type === "image" ? <MediaField label="Phone picture (optional)" hint="An upright picture for phones and upright tablets. Leave empty to use the picture above." value={form.srcMobile} kind="image" onChange={(u) => setF("srcMobile", u)} onError={(m) => setFormErrors([m])} /> : null}
               {form.type === "video" ? <MediaField label="Poster / fallback image (required)" hint="Shown while loading and if the video fails" value={form.posterSrc} kind="image" onChange={(u) => setF("posterSrc", u)} onError={(m) => setFormErrors([m])} /> : null}
 
               <Field label="Alt text" hint="Describes the media for screen readers" span><input className="adm-input" maxLength={200} value={form.altText} onChange={(e) => setF("altText", e.target.value)} /></Field>
