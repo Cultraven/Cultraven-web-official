@@ -7,6 +7,10 @@ const config: NextConfig = {
   transpilePackages: ["@shop/ui", "@shop/types", "@shop/api-client"],
 
   images: {
+    // Served as they are (no /_next/image resizing). Vercel's image-optimisation allowance on the current plan ran out, and every
+    // optimised picture (logo and products included) then answered "402 Payment Required". Product photos are stored at a web size.
+    // Set NEXT_IMAGE_OPTIMIZE=1 to switch the optimiser back on (e.g. after upgrading the plan).
+    unoptimized: process.env.NEXT_IMAGE_OPTIMIZE !== "1",
     // Domains allowed for next/image — add production CDN here
     remotePatterns: [
       {
