@@ -572,18 +572,18 @@ html[data-menu-open] .chat-panel { display: none !important; }
 
 
 /* ── Newsletter band (home page): words on the left over the picture, sign-up under them; on phones the words sit above the people ── */
-.nl-band { position: relative; overflow: hidden; background: #05060b; color: #f5f1e8; min-height: clamp(440px, 42vw, 640px); display: flex; align-items: center; }
-.nl-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right bottom; }
+.nl-band { position: relative; overflow: hidden; background: #05060b; color: #f5f1e8; min-height: clamp(400px, 34vw, 560px); display: flex; align-items: center; }
+.nl-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right 20%; }
 .nl-bg-phone { display: none; }
 .nl-copy { position: relative; z-index: 1; width: 100%; max-width: min(50vw, 700px); padding: clamp(2.5rem, 5vw, 4rem) 1.5rem clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 6vw, 6.5rem); }
 .nl-eyebrow { margin: 0 0 1.2rem; font: 800 clamp(0.72rem, 1vw, 0.92rem)/1 var(--font-sans); letter-spacing: 0.32em; text-transform: uppercase; color: #f4313b; }
 .nl-title { margin: 0 0 1rem; font-family: var(--font-heading); font-weight: 400; font-size: clamp(2.3rem, 5vw, 4.6rem); line-height: 0.96; text-transform: uppercase; text-wrap: balance; color: #f5f1e8; }
 .nl-text { margin: 0 0 1.8rem; max-width: 30rem; font: 500 clamp(0.9rem, 1.2vw, 1.05rem)/1.6 var(--font-sans); color: rgba(245, 241, 232, 0.88); }
 .nl-form { display: flex; flex-wrap: wrap; gap: 0.7rem; max-width: 34rem; }
-.nl-input { flex: 1 1 14rem; min-width: 0; min-height: 50px; padding: 0 1rem; font: 600 0.95rem var(--font-sans); color: #fff; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 0; }
-.nl-input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.nl-input { flex: 1 1 14rem; min-width: 0; min-height: 52px; padding: 0 1rem; font: 600 0.95rem var(--font-sans); color: #fff; background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.45); border-radius: 0; }
+.nl-input::placeholder { color: rgba(23, 37, 69, 0.6); font-weight: 600; }
 .nl-input:focus-visible { outline: 3px solid var(--color-lava); outline-offset: 2px; border-color: #fff; }
-.nl-btn { min-height: 50px; flex: 0 0 auto; }
+.nl-btn { min-height: 52px; flex: 0 0 auto; padding-inline: 2rem; }
 .nl-error { flex-basis: 100%; margin: 0; font: 700 0.85rem var(--font-sans); color: #ff8a8a; }
 .nl-done { margin: 0; font: 800 1rem var(--font-sans); letter-spacing: 0.04em; color: #f5f1e8; }
 .nl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -594,4 +594,9 @@ html[data-menu-open] .chat-panel { display: none !important; }
   .nl-copy { max-width: none; padding: 2.5rem 1.25rem 1rem; }
   .nl-title { font-size: clamp(2.2rem, 10vw, 3.2rem); }
   .nl-btn { flex: 1 1 100%; }
+}
+
+/* Collection banner on phones: the picture sits behind the title, so shade it evenly to keep the words readable */
+@media (max-width: 768px) {
+  .col-hero-shade { background: linear-gradient(to bottom, rgba(5, 6, 11, 0.55) 0%, rgba(5, 6, 11, 0.78) 55%, rgba(5, 6, 11, 0.88) 100%) !important; }
 }
