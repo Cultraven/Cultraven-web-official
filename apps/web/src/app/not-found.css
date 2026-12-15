@@ -5,6 +5,6 @@
   color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.13); user-select: none; pointer-events: none; }
 .nf-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; max-width: 40rem; }
 .nf-logo { display: inline-flex; min-height: 44px; margin-bottom: 2.4rem; }
-.nf-eyebrow { margin: 0 0 0.9rem; font: 800 clamp(0.72rem, 1vw, 0.9rem)/1 var(--font-sans); letter-spacing: 0.34em; text-transform: uppercase; color: #f4313b; }
-.nf-title { margin: 0 0 1rem; font-family: var(--font-heading); font-weight: 400; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 0.98; text-transform: uppercase; text-wrap: balance; }
-.nf-text { margin: 0 0 2rem; font: 500 clamp(0.95rem, 1.5vw, 1.15rem)/1.6 var(--font-sans); color: rgba(245, 241, 232, 0.7); }
+.nf-eyebrow { margin: 0 0 0.9rem; font: 800 clamp(0.72rem, 1vw, 0.9rem)/1 var(--font-sans); letter-spacing: 0.34em; text-transform: uppercase; color: #ff4650; }
+.nf-title { margin: 0 0 1rem; font-family: var(--font-heading); font-weight: 400; font-size: clamp(2.8rem, 8vw, 5.6rem); line-height: 0.98; text-transform: uppercase; text-wrap: balance; color: #f5f1e8; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6); }
+.nf-text { margin: 0 0 2rem; font: 500 clamp(0.95rem, 1.5vw, 1.15rem)/1.6 var(--font-sans); color: rgba(245, 241, 232, 0.9); }

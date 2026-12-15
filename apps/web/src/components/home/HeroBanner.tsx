@@ -11,12 +11,13 @@ interface HeroBannerProps {
   siteUrl?: string;
 }
 
-const DEFAULT_INTERVAL_MS = 5000;
+const DEFAULT_INTERVAL_MS = 3000;
 
 export function HeroBanner({ slides }: HeroBannerProps) {
   const [active, setActive] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
+  // The slider never pauses on hover/touch: a resting mouse (or a tap on a phone, where "mouse leave" never fires) must not freeze it.
+  const paused = false;
 
   const goTo = useCallback((idx: number) => {
     setPrev(active);
@@ -63,8 +64,6 @@ export function HeroBanner({ slides }: HeroBannerProps) {
         overflow: "hidden",
         backgroundColor: "var(--color-navy)",
       }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {/* ── Slides stack ─────────────────────────────────────────────────── */}
       {slides.map((s, i) => (
