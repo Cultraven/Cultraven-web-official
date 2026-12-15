@@ -606,7 +606,7 @@ html[data-menu-open] .chat-panel { display: none !important; }
 @keyframes tbScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (max-width: 768px) {
   .tb-desktop { display: none !important; }
-  .tb-marquee { display: block; overflow: hidden; padding: 1.15rem 0; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
+  .tb-marquee { display: block; overflow: hidden; padding: 0.95rem 0; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%); }
   .tb-track { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: tbScroll 24s linear infinite; }
   .tb-item { display: flex; flex: none; align-items: center; gap: 0.7rem; padding: 0 0 0 1.7rem; white-space: nowrap; }
   .tb-item::after { content: ""; width: 6px; height: 6px; margin-left: 1.3rem; background: var(--color-lava, #dab205); transform: rotate(45deg); flex: none; }
