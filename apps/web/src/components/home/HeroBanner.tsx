@@ -11,7 +11,7 @@ interface HeroBannerProps {
   siteUrl?: string;
 }
 
-const DEFAULT_INTERVAL_MS = 4000;
+const DEFAULT_INTERVAL_MS = 5000;
 
 export function HeroBanner({ slides }: HeroBannerProps) {
   const [active, setActive] = useState(0);
