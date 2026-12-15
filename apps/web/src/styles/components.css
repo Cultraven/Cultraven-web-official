@@ -536,7 +536,7 @@ html[data-menu-open] .chat-panel { display: none !important; }
 /* held upright (tablets): the upright picture, text at the top */
 @media (min-width: 769px) and (max-aspect-ratio: 11/10) {
   .hero-img-wide { display: none !important; }
-  .hero-img-phone { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-section .hero-img-phone { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero-copy { justify-content: flex-start; max-width: none; padding-top: calc(var(--hdr-h, 64px) + 3rem); }
 }
 
