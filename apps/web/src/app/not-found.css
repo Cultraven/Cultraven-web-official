@@ -1,0 +1,10 @@
+.nf { position: relative; min-height: 100dvh; display: grid; place-items: center; overflow: hidden; padding: 2rem 1.25rem; text-align: center; color: #f5f1e8;
+  background: radial-gradient(ellipse 60% 75% at 50% 50%, #20232c 0%, #0b0c10 55%, #030304 100%); }
+.nf::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.05; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.nf-ghost { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); font-family: var(--font-heading); font-weight: 900; font-size: clamp(14rem, 52vw, 44rem); line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, 0.13); user-select: none; pointer-events: none; }
+.nf-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; max-width: 40rem; }
+.nf-logo { display: inline-flex; min-height: 44px; margin-bottom: 2.4rem; }
+.nf-eyebrow { margin: 0 0 0.9rem; font: 800 clamp(0.72rem, 1vw, 0.9rem)/1 var(--font-sans); letter-spacing: 0.34em; text-transform: uppercase; color: #f4313b; }
+.nf-title { margin: 0 0 1rem; font-family: var(--font-heading); font-weight: 400; font-size: clamp(2.4rem, 7vw, 5rem); line-height: 0.98; text-transform: uppercase; text-wrap: balance; }
+.nf-text { margin: 0 0 2rem; font: 500 clamp(0.95rem, 1.5vw, 1.15rem)/1.6 var(--font-sans); color: rgba(245, 241, 232, 0.7); }

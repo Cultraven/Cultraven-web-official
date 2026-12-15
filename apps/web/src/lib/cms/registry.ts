@@ -310,6 +310,22 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
+    key: "home.newsletter",
+    group: "Homepage",
+    label: "Newsletter band",
+    description: "The 'Join the cult' band near the bottom of the home page: a picture with an email sign-up. Sign-ups are saved in Admin → Subscribers.",
+    previewPath: "/",
+    fields: [
+      { kind: "boolean", key: "enabled", label: "Show the band", default: true, switch: true },
+      { kind: "text", key: "eyebrow", label: "Small label", max: 40 },
+      { kind: "text", key: "heading", label: "Heading", required: true, max: 60 },
+      { kind: "textarea", key: "text", label: "Line under the heading", max: 160 },
+      { kind: "text", key: "buttonLabel", label: "Button text", max: 30 },
+      { kind: "image", key: "image", label: "Picture (wide)", help: "Keep the left side empty and dark: the words sit there. Right-aligned people work best." },
+      { kind: "image", key: "imagePhone", label: "Picture for phones (optional, upright)", help: "People at the bottom, empty dark space on top. Leave empty to use the wide picture." },
+    ],
+  },
+  {
     key: "home.brandStory",
     group: "Homepage",
     label: "Brand story",

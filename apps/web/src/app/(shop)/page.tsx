@@ -25,6 +25,7 @@ import { BrandStorySection } from "@/components/home/BrandStorySection";
 import { TrendingNow } from "@/components/home/TrendingNow";
 import { CommunitySection } from "@/components/home/CommunitySection";
 import { TrustBadges } from "@/components/home/TrustBadges";
+import { NewsletterBand } from "@/components/home/NewsletterBand";
 import { EditorialBanner } from "@/components/home/EditorialBanner";
 import { FREE_SHIPPING_LABEL } from "@/lib/constants";
 
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [hero, ribbon, strip, tiles, newDropCopy, newDrops, bestCopy, bestsellers, look, story, trending, promo, community, trust] =
+  const [hero, ribbon, strip, tiles, newDropCopy, newDrops, bestCopy, bestsellers, look, story, trending, promo, community, newsletter, trust] =
     await Promise.all([
       getHeroSlides(),
       getCmsSection<any>("home.heroRibbon"),
@@ -53,6 +54,7 @@ export default async function HomePage() {
       getCmsSection<any>("home.trending"),
       getCmsSection<any>("home.promoBanner"),
       getCmsSection<any>("home.community"),
+      getCmsSection<any>("home.newsletter"),
       getCmsSection<any>("site.trustBadges"),
     ]);
 
@@ -169,6 +171,9 @@ export default async function HomePage() {
 
       {/* 9 — Community / UGC */}
       {community.data ? <CommunitySection content={community.data} images={ugcImages} /> : null}
+
+      {/* 9b — Newsletter band (Admin -> Website content -> Homepage -> Newsletter band) */}
+      <NewsletterBand content={newsletter.data} />
 
       {/* 10 — Trust strip */}
       {badges.length > 0 ? <TrustBadges badges={badges as any} /> : null}
