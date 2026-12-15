@@ -65,7 +65,7 @@ export function TrustBadges({ badges }: TrustBadgesProps) {
       <div className="page-x px-6 md:px-12 py-6">
         <ul
           role="list"
-          className="flex flex-wrap justify-between gap-6"
+          className="tb-desktop flex flex-wrap justify-between gap-6"
         >
           {badges.map((badge) => (
             <li
@@ -88,6 +88,20 @@ export function TrustBadges({ badges }: TrustBadgesProps) {
               </div>
             </li>
           ))}
+        </ul>
+      </div>
+
+      {/* Phones: the same badges as a slowly scrolling strip (the list above is hidden there) */}
+      <div className="tb-marquee">
+        <ul role="list" className="tb-track">
+          {[0, 1].map((copy) =>
+            badges.map((badge) => (
+              <li key={`${copy}-${badge.id}`} className="tb-item" aria-hidden={copy === 1 ? "true" : undefined}>
+                <span aria-hidden="true">{ICON_MAP[badge.icon]}</span>
+                <span className="tb-text">{badge.title}</span>
+              </li>
+            ))
+          )}
         </ul>
       </div>
     </section>
