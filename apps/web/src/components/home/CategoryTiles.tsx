@@ -57,7 +57,7 @@ export function CategoryTiles({ strip, tiles }: { strip: StripItem[]; tiles: Til
               fontWeight: 800,
               letterSpacing: "0.22em",
               textTransform: "uppercase",
-              color: "var(--color-lava)",
+              color: "var(--eyebrow-color, var(--color-lava))",
               marginBottom: "0.5rem",
             }}
           >

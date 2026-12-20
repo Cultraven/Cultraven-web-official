@@ -55,7 +55,7 @@ export function NewDropSection({ content, products }: { content: NewDropContent;
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
-                color: "var(--color-lava)",
+                color: "var(--eyebrow-color, var(--color-lava))",
                 marginBottom: "0.6rem",
                 cursor: "default",
                 userSelect: "none",

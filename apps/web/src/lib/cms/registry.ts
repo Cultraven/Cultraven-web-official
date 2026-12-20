@@ -310,6 +310,16 @@ export const SECTIONS: SectionDef[] = [
     ],
   },
   {
+    key: "home.headingStyle",
+    group: "Homepage",
+    label: "Small headings colour",
+    description: "The small labels above the big headings on the home page (Just In, Shop By Category, Most Loved, Fit Check, ...). Pick the colour you want.",
+    previewPath: "/",
+    fields: [
+      { kind: "select", key: "smallHeadingColor", label: "Small heading colour", options: ["Black", "Gold", "Navy", "Red"], default: "Black", help: "Black is the default. The brand-story band keeps its own light colour because its background is dark." },
+    ],
+  },
+  {
     key: "home.newsletter",
     group: "Homepage",
     label: "Newsletter band",

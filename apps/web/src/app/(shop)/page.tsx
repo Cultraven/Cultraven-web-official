@@ -38,8 +38,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+/** Colours for the small labels above the home page headings (Admin -> Website content -> Small headings colour). Black unless changed. */
+const EYEBROW_COLORS: Record<string, string> = { Black: "#0b0b14", Gold: "#dab205", Navy: "#172554", Red: "#d3202b" };
+
 export default async function HomePage() {
-  const [hero, ribbon, strip, tiles, newDropCopy, newDrops, bestCopy, bestsellers, look, story, trending, promo, community, newsletter, trust] =
+  const [hero, ribbon, strip, tiles, newDropCopy, newDrops, bestCopy, bestsellers, look, story, trending, promo, community, newsletter, headingStyle, trust] =
     await Promise.all([
       getHeroSlides(),
       getCmsSection<any>("home.heroRibbon"),
@@ -55,6 +58,7 @@ export default async function HomePage() {
       getCmsSection<any>("home.promoBanner"),
       getCmsSection<any>("home.community"),
       getCmsSection<any>("home.newsletter"),
+      getCmsSection<any>("home.headingStyle"),
       getCmsSection<any>("site.trustBadges"),
     ]);
 
@@ -122,7 +126,7 @@ export default async function HomePage() {
   const badges = liveItems<any>(trust.data?.items).map((b) => ({ id: b.id, icon: b.icon, title: b.title, subtitle: b.subtitle || undefined }));
 
   return (
-    <div className="w-full">
+    <div className="w-full" style={{ "--eyebrow-color": EYEBROW_COLORS[headingStyle.data?.smallHeadingColor as string] ?? EYEBROW_COLORS.Black } as React.CSSProperties}>
       {/* 1 — Hero. Negative margin tucks it behind the transparent header — exactly the header's own height (--hdr-h), so it never covers the announcement bar. */}
       {heroSlides.length > 0 ? (
         <div style={{ marginTop: "calc(var(--hdr-h, 49px) * -1)" }}>

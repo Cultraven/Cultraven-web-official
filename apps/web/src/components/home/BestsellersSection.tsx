@@ -59,7 +59,7 @@ export function BestsellersSection({ content, products }: { content: Bestsellers
                 fontWeight: 800,
                 letterSpacing: "0.22em",
                 textTransform: "uppercase",
-                color: "var(--color-crimson)",
+                color: "var(--eyebrow-color, var(--color-lava))",
                 marginBottom: "0.6rem",
               }}
             >

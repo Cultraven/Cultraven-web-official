@@ -149,8 +149,14 @@
           .swipe-item {
             flex: 0 0 100%;
             scroll-snap-align: start;
+            scroll-snap-stop: always;
             display: block !important;
+            /* keeps its size even before its picture has loaded, so a swipe never shows a blank gap (iPhone) */
+            aspect-ratio: 3 / 4;
+            background: var(--color-mist);
+            height: auto !important;
           }
+          .swipe-wrapper { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
           .mobile-sticky-cta { display: block; }
           /* keep the chat button above the PDP sticky CTA */
           body:has(.mobile-sticky-cta) .chat-fab { bottom: calc(env(safe-area-inset-bottom) + 160px) !important; }
