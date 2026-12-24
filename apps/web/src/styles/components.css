@@ -604,6 +604,8 @@ html[data-menu-open] .chat-panel { display: none !important; }
 
 /* Collection banner on phones: the picture sits behind the title, so shade it evenly to keep the words readable */
 @media (max-width: 768px) {
+  /* a wide banner is cropped to a near-square on phones: show its right-hand part (where the picture's subject sits), not the empty middle */
+  .col-hero-img { object-position: 78% center !important; }
   .col-hero-shade { background: linear-gradient(to bottom, rgba(5, 6, 11, 0.55) 0%, rgba(5, 6, 11, 0.78) 55%, rgba(5, 6, 11, 0.88) 100%) !important; }
 }
 

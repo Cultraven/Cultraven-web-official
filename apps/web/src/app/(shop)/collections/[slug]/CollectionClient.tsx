@@ -176,7 +176,7 @@ function CollectionPageClientInner({
     <div style={{ backgroundColor: "var(--color-cream)", minHeight: "100dvh" }}>
       {/* ── Collection Hero ── */}
       <div style={{ position: "relative", height: "400px", overflow: "hidden", backgroundColor: "#05060b" }}>
-        {heroImage ? <Image src={heroImage} alt={collectionName} fill style={{ objectFit: "cover" }} priority /> : (
+        {heroImage ? <Image className="col-hero-img" src={heroImage} alt={collectionName} fill style={{ objectFit: "cover" }} priority /> : (
           // No banner picture (never uploaded, or removed in Admin): the brand look - dark studio background with the name as an outlined ghost word.
           <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 50%, #1b1d27 0%, #0a0b11 55%, #05060b 100%)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
             <span style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(8rem, 30vw, 26rem)", lineHeight: 0.9, textTransform: "uppercase", whiteSpace: "nowrap", color: "transparent", WebkitTextStroke: "2px rgba(255,255,255,0.12)", userSelect: "none" }}>{collectionName}</span>
