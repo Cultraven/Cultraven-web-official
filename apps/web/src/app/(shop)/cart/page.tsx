@@ -11,7 +11,6 @@ import Link from "next/link";
 import { useCartStore } from "@/store/cart";
 import { validateCoupon } from "@/lib/promotion-service";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
-import { SHIPPING_FROM_LABEL } from "@/lib/shipping";
 
 const fmt = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
 
@@ -193,7 +192,7 @@ export default function CartPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "1.5rem", paddingBottom: "1.5rem", borderBottom: "1px solid var(--color-border)" }}>
               <Row label="Subtotal" value={fmt(subtotal)} />
               {couponApplied && <Row label={`Discount (${couponCode})`} value={`−${fmt(discount)}`} highlight />}
-              <Row label="Shipping" value={shipping === 0 ? "FREE" : `At checkout (from ${SHIPPING_FROM_LABEL})`} />
+              <Row label="Shipping" value={shipping === 0 ? "FREE" : "Calculated at checkout"} />
             </div>
 
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "1.5rem" }}>

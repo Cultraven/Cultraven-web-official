@@ -6,17 +6,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { COD_MAX_LABEL, COD_MAX_LIMIT, FREE_SHIPPING_LABEL, FREE_SHIPPING_THRESHOLD } from "./constants";
-import { COD_MIN_LABEL, COD_PERCENT_LABEL, EXTRA_SLAB_TEXT, SHIPPING_FROM_LABEL, ZONE_FEES_TEXT } from "./shipping";
+import { DELIVERY_ESTIMATE, DELIVERY_ESTIMATE_SENTENCE } from "./shipping";
 
 const web = path.resolve(__dirname, "../..");
 const read = (rel: string) => fs.readFileSync(path.join(web, rel), "utf8");
 const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 
 describe("the charges", () => {
-  it("are the agreed ones: free from ₹1,999, delivery by place from ₹32, COD from ₹33 (1.98% on larger orders), COD up to ₹3,000", () => {
+  it("are the agreed ones: free from ₹1,999, COD up to ₹3,000, delivery 5–8 business days (an estimate)", () => {
     expect([FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT]).toEqual([199900, 300000]);
-    expect([FREE_SHIPPING_LABEL, SHIPPING_FROM_LABEL, COD_MIN_LABEL, COD_PERCENT_LABEL, COD_MAX_LABEL]).toEqual(["₹1,999", "₹32", "₹33", "1.98%", "₹3,000"]);
-    expect(ZONE_FEES_TEXT).toBe("Within Indore ₹32, Rest of Madhya Pradesh ₹39, Rest of India ₹48, North East & Sikkim ₹64");
+    expect([FREE_SHIPPING_LABEL, COD_MAX_LABEL]).toEqual(["₹1,999", "₹3,000"]);
+    expect(DELIVERY_ESTIMATE).toBe("5–8 business days");
+    expect(DELIVERY_ESTIMATE_SENTENCE).toMatch(/longer than 8 days/);
+    expect(DELIVERY_ESTIMATE_SENTENCE).toMatch(/not a guarantee/);
   });
 
   it("checkout, cart, drawer and the server's order total read the same rules (no private copies of the numbers)", () => {
@@ -43,12 +45,10 @@ describe("no text still quotes the old charges", () => {
 describe("the written policy matches the charges", () => {
   const legal = JSON.parse(read("src/lib/cms/legal-defaults.json"));
   const flat = JSON.stringify(legal);
-  it("the shipping and terms texts quote the same free line, zone fees and COD fee as checkout", () => {
+  it("the shipping and terms texts quote the same free line as checkout and keep fees out (they are shown at checkout)", () => {
     expect(flat).toContain(`Delivery is free on orders of ${FREE_SHIPPING_LABEL} or more.`);
     expect(flat).toContain(`- **Orders of ${FREE_SHIPPING_LABEL} or more:** delivery is free.`);
-    expect(flat).toContain(ZONE_FEES_TEXT);
-    expect(flat).toContain(`${COD_MIN_LABEL}, or ${COD_PERCENT_LABEL} of the order value`);
-    const [low, high] = [EXTRA_SLAB_TEXT.split(" / ")[0], EXTRA_SLAB_TEXT.split(" / ").pop()];
-    expect(flat).toContain(`adds about ${low} to ${high} for each extra 0.5 kg`);
+    expect(flat).not.toMatch(/Within Indore ₹|Rest of Madhya Pradesh ₹|North East & Sikkim ₹|1\.98%|for each extra 0\.5 kg/);
+    expect(flat).toContain("exact amount is shown at checkout");
   });
 });

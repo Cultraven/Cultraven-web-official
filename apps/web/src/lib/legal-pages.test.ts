@@ -3,7 +3,7 @@ import defaults from "./cms/legal-defaults.json";
 import { SECTION_MAP, validateFields } from "./cms/registry";
 import { parseRichText, parseInline, isSafeHref } from "./rich-text";
 import { FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT } from "./constants";
-import { COD_MIN_LABEL, SHIPPING_FROM_LABEL } from "./shipping";
+import { DELIVERY_ESTIMATE } from "./shipping";
 
 const KEYS = ["page.terms", "page.privacy", "page.shipping", "page.returns"] as const;
 const all = (k: string) => JSON.stringify((defaults as any)[k]);
@@ -42,13 +42,24 @@ describe("the built-in policy wording", () => {
     expect(d.sections.length).toBeGreaterThanOrEqual(5);
     for (const s of d.sections) expect(s.body.length, s.heading).toBeGreaterThan(40);
   });
-  it("quotes the same fees and limits as the shop itself", () => {
+  it("quotes the same free-delivery line and COD limit as the shop itself, and no fixed delivery or COD fees", () => {
     const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
     expect(all("page.shipping")).toContain(rupees(FREE_SHIPPING_THRESHOLD));
-    expect(all("page.shipping")).toContain(SHIPPING_FROM_LABEL);
-    expect(all("page.shipping")).toContain(COD_MIN_LABEL);
     expect(all("page.shipping")).toContain(rupees(COD_MAX_LIMIT));
-    expect(all("page.terms")).toContain(COD_MIN_LABEL);
+    // Delivery and COD fees depend on the pincode (ShipMaxx's live price): the pages say "shown at checkout", never a fixed number.
+    for (const key of ["page.shipping", "page.terms"]) {
+      expect(all(key)).toMatch(/shown at checkout/);
+      expect(all(key)).not.toMatch(/Within Indore|Rest of Madhya Pradesh|North East & Sikkim|1\.98%|₹3[23]\b/);
+    }
+  });
+  it("gives the delivery time as an estimate (5 to 8 business days), never a guarantee", () => {
+    expect(DELIVERY_ESTIMATE).toBe("5–8 business days");
+    for (const key of ["page.shipping", "page.terms"]) {
+      expect(all(key)).toMatch(/5 to 8 business days/);
+      expect(all(key)).not.toMatch(/4 to 6/);
+    }
+    expect(all("page.shipping")).toMatch(/longer than 8 days/);
+    expect(all("page.shipping")).toMatch(/estimate, not a guarantee/);
   });
   it("tells one story about returns: 7 days, 15-day exchange, no sale returns, refunds in 5 to 7 days", () => {
     const r = all("page.returns"), t = all("page.terms");
