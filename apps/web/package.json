@@ -8,7 +8,8 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "db:seed": "node scripts/seed-cms.mjs",
-    "db:update-copy": "node scripts/update-copy.mjs"
+    "db:update-copy": "node scripts/update-copy.mjs",
+    "db:release-copy": "node scripts/release-copy.mjs"
   },
   "dependencies": {
     "@shop/api-client": "workspace:*",
