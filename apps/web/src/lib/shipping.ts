@@ -16,8 +16,8 @@ export type ShippingZone = "within-city" | "within-state" | "metro" | "rest-of-i
 export const ORIGIN = { city: "Indore", state: "Madhya Pradesh", pincodePrefix: "452" } as const;
 /** Our cushion on top of the courier's rate card (covers packing, re-attempts and rate changes). */
 export const MARKUP_PERCENT = 10;
-/** Average weight of one piece when packed, in kg. A parcel is billed per 0.5 kg slab. Change here if the clothes get heavier. */
-export const ITEM_WEIGHT_KG = 0.4;
+/** Weight of one piece when packed, in kg (client's figure: 1 piece = 250 g, 2 = 500 g, 3 = 750 g). A parcel is billed per 0.5 kg slab. */
+export const ITEM_WEIGHT_KG = 0.25;
 export const SLAB_KG = 0.5;
 
 /** [first slab, each further slab] in paise. */
@@ -58,7 +58,7 @@ export function shippingZone(to: ShipTo): ShippingZone {
 export const slabsFor = (quantity: number): number => Math.max(1, Math.ceil((Math.max(1, Math.floor(quantity)) * ITEM_WEIGHT_KG) / SLAB_KG - 1e-9));
 
 /** courier cost in paise -> what the customer pays: +10%, rounded up to a whole rupee. */
-const withMarkup = (paise: number) => Math.ceil((paise * (100 + MARKUP_PERCENT)) / 10000) * 100;
+export const withMarkup = (paise: number) => Math.ceil((paise * (100 + MARKUP_PERCENT)) / 10000) * 100;
 
 /** Delivery fee in paise for this zone and parcel size (ignores the free-delivery rule). */
 export function zoneFeePaise(zone: ShippingZone, quantity = 1): number {

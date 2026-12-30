@@ -21,6 +21,7 @@ function useNav(): NavGroup[] {
           { label: "Products", href: "/portal-secure/products", icon: "box" },
           { label: "Categories", href: "/portal-secure/products/categories", icon: "tag" },
           { label: "Orders", href: "/portal-secure/orders", icon: "cart" },
+          { label: "Shipping desk", href: "/portal-secure/shipping-desk", icon: "box" },
             { label: "Users & Roles", href: "/portal-secure/users", icon: "user" },
           { label: "Delivery verification", href: "/portal-secure/delivery-verification", icon: "user" },
           { label: "Support inbox", href: "/portal-secure/support", icon: "mail" },
@@ -68,6 +69,8 @@ function crumbsFor(pathname: string): string[] {
     if (parts[1]) out.push("User details");
   } else if (first === "delivery-verification") {
     out.push("Delivery verification");
+  } else if (first === "shipping-desk") {
+    out.push("Shipping desk");
   } else if (first === "subscribers") {
     out.push("Subscribers");
   } else if (first === "support") {

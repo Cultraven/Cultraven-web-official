@@ -6,6 +6,7 @@ import { currentCustomer } from "@/lib/customer-auth";
 import { cancelEligibility, CANCEL_WINDOW_DAYS, DIRECT_CANCEL, REQUEST_CANCEL } from "@/lib/order-lifecycle";
 import { validId } from "@/lib/order-view";
 import { releaseOrderStock } from "@/lib/inventory";
+import { customerCancelNeedsAdmin } from "@/lib/shipmaxx/guards";
 import { notifyStatusChange, notifyAdminCustomerAction } from "@/lib/order-notify";
 
 export const dynamic = "force-dynamic";
@@ -35,10 +36,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const now = new Date();
     const cutoff = new Date(now.getTime() - CANCEL_WINDOW_DAYS * 86_400_000);
 
+    // A shipping number exists (or may exist) at ShipMaxx: cancelling is not instant, the admin must stop the courier first.
+    const hasAwb = customerCancelNeedsAdmin(cur);
+    if (hasAwb && cur.cancelRequestedAt) return NextResponse.json({ error: "You've already asked to cancel this order — we'll confirm shortly." }, { status: 409 });
+
     // Already shipped: the customer sends a cancellation REQUEST; the admin approves it (the courier must be stopped).
-    if (el.mode === "request") {
+    if (el.mode === "request" || hasAwb) {
       const reqd = (await Order.findOneAndUpdate(
-        { _id: id, userId: me.userId, fulfillmentStatus: { $in: REQUEST_CANCEL }, cancelRequestedAt: null, createdAt: { $gte: cutoff } },
+        { _id: id, userId: me.userId, fulfillmentStatus: { $in: hasAwb ? [...REQUEST_CANCEL, ...DIRECT_CANCEL] : REQUEST_CANCEL }, cancelRequestedAt: null, createdAt: { $gte: cutoff } },
         { $set: { cancelRequestedAt: now, cancelRequestReason: reason }, $push: { statusHistory: { status: cur.fulfillmentStatus, note: `Cancellation requested: ${reason}`, at: now, by: "customer" } } },
         { new: true }
       ).lean()) as any;

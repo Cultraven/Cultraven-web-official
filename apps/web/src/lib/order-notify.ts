@@ -11,6 +11,7 @@ import { customerOrderEmail, adminOrderEmail, orderStatusEmail, adminCustomerAct
 import { buildInvoicePdf } from "@/lib/invoice-pdf";
 import { buildTimeline } from "@/lib/order-lifecycle";
 import { siteUrl } from "@/lib/site-url";
+import { customerSafeHistory } from "@/lib/order-view";
 
 
 /** Admin action: send the order confirmation (with receipt) to the customer again. Returns whether an email was attempted. */
@@ -92,7 +93,7 @@ export async function notifyStatusChange(orderId: string, info: StatusEmailInput
         picks = docs.filter((d) => !ids.has(String(d._id))).slice(0, 4).map((d) => ({ title: d.title, pricePaise: d.pricePaise, image: /^https?:\/\//.test(d.image ?? "") ? d.image : d.image ? `${siteUrl()}${d.image}` : undefined, url: `${siteUrl()}/products/${d.slug}` }));
       } catch { picks = []; }
     }
-    const m = orderStatusEmail(mo, siteUrl(), { ...info, picks, timeline: info.timeline ?? buildTimeline({ fulfillmentStatus: o.fulfillmentStatus, createdAt: o.createdAt, statusHistory: (o.statusHistory ?? []).map((h: any) => ({ status: h.status, note: h.note, at: h.at, by: h.by })) }), courier: info.courier ?? o.courierName, trackingNumber: info.trackingNumber ?? o.trackingNumber, trackingUrl: info.trackingUrl ?? o.trackingUrl });
+    const m = orderStatusEmail(mo, siteUrl(), { ...info, picks, timeline: info.timeline ?? buildTimeline({ fulfillmentStatus: o.fulfillmentStatus, createdAt: o.createdAt, statusHistory: customerSafeHistory(o.statusHistory) }), courier: info.courier ?? o.courierName, trackingNumber: info.trackingNumber ?? o.trackingNumber, trackingUrl: info.trackingUrl ?? o.trackingUrl });
     await sendMail({ to: mo.deliveryAddress.email!, ...m, kind: `order-status-${info.status}`, orderId: mo.id });
   } catch (e) {
     console.error("[order-notify] status email failed:", e instanceof Error ? e.message : e);
