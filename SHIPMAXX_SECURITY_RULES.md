@@ -241,6 +241,6 @@ Any failed or unchecked item about payment, price, secrets, ownership, AWB or re
 - [ ] Is there a test account?
 - [ ] Are there webhooks? If yes, how are they signed?
 - [ ] Is a duplicate `order_number` rejected?
-- [ ] Exactly how is the COD collection amount calculated from products, discount, shipping and other charges?
+- [x] How is the COD collection amount calculated? ANSWERED by the first live COD order (2026-12-31): ShipMaxx total = products + shipping_charges - discount; `other_charges` is NOT added. The COD fee is therefore sent inside `shipping_charges`.
 - [ ] Is `carrier_id` from serviceability the same as `carrier_variant_id` in create-shipment?
 - [ ] When is COD money paid to us, and how do we get the report?
