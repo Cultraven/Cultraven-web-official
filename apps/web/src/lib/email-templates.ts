@@ -498,6 +498,23 @@ export function passwordResetEmail(opts: { firstName: string; email: string; res
   return { subject: oneLine(subject), html, text };
 }
 
+/** The 6-digit code that confirms a Cash on Delivery order. Short-lived, single use. */
+export function codOtpEmail(opts: { firstName: string; email: string; code: string; expiresMinutes: number; siteUrl: string }) {
+  const { firstName, email, code, expiresMinutes, siteUrl } = opts;
+  const subject = `${code} is your CULTRAVEN confirmation code`;
+  const html = securityShell(
+    "Confirm your Cash on Delivery order",
+    `Hi ${escapeHtml(firstName)}, enter this code at checkout to confirm your Cash on Delivery order (sent to ${escapeHtml(maskEmail(email))}).`,
+    `<p style="margin:0 0 10px;font-size:34px;line-height:1.2;font-weight:900;letter-spacing:10px;color:${NAVY}">${escapeHtml(code)}</p>` +
+      `<p style="margin:0 0 14px;font-size:13px;line-height:1.6;color:${MUTED}">The code works for <b>${expiresMinutes} minutes</b> and can be used <b>once</b>.</p>` +
+      h2("Didn't try to order?") +
+      callout(`You can ignore this email: nothing will be ordered without the code. For your safety, <b>never share this code</b> with anyone. CULTRAVEN will never ask for it on a call or WhatsApp. If it keeps arriving, call or WhatsApp us on ${supportTel()}.`, RED),
+    siteUrl
+  );
+  const text = `Your CULTRAVEN confirmation code: ${code}\n\nHi ${firstName}, enter this code at checkout to confirm your Cash on Delivery order. It works for ${expiresMinutes} minutes and can be used once.\n\nDidn't try to order? Ignore this email. Never share this code with anyone.\nNeed help? Call or WhatsApp ${supportNumber()}`;
+  return { subject: oneLine(subject), html, text };
+}
+
 /** Security notice after a password changes (reset link, "change password" on the account page, or an administrator). */
 export function passwordChangedEmail(opts: { firstName: string; changedAt: Date; signInUrl: string; resetUrl: string; siteUrl: string }) {
   const { firstName, changedAt, signInUrl, resetUrl, siteUrl } = opts;

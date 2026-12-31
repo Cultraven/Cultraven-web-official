@@ -21,6 +21,7 @@ interface Order {
   subtotalPaise: number; discountPaise: number; shippingPaise: number; codFeePaise: number; totalPaise: number;
   address: { name: string; line1: string; line2: string; city: string; state: string; pincode: string; phone: string };
   tracking: { courier: string; number: string; url: string };
+  courierUpdates?: { status: string; location: string; at: string | null; events: { status: string; location: string; at: string | null }[] } | null;
   deliveredAt: string | null; cancelReason: string; returnReason: string;
   timeline: TimelineStep[]; history: { status: string; note?: string; at: string; by?: string }[];
   canCancel: { ok: boolean; reason?: string; daysLeft?: number; mode?: "direct" | "request" }; cancelRequested: boolean; cancelRequestReason: string; canReturn: { ok: boolean; reason?: string; daysLeft?: number };
@@ -165,6 +166,19 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 {t.url && /^https?:\/\//i.test(t.url) ? <a href={t.url} target="_blank" rel="noopener noreferrer">Track with the courier →</a> : null}
               </div>
             ) : st === "processing" || st === "confirmed" ? <div className="od-track"><span>Tracking details appear here once your order ships.</span></div> : null}
+            {order.courierUpdates ? (
+              <div className="od-track" aria-label="Courier updates">
+                <span>Latest from the courier: <b>{order.courierUpdates.status}</b>{order.courierUpdates.location ? ` · ${order.courierUpdates.location}` : ""}{order.courierUpdates.at ? ` · ${when(order.courierUpdates.at)}` : ""}</span>
+                {order.courierUpdates.events.length > 1 ? (
+                  <details>
+                    <summary style={{ cursor: "pointer", fontWeight: 800 }}>All courier updates</summary>
+                    <ul className="oh" style={{ marginTop: "0.5rem" }}>
+                      {order.courierUpdates.events.map((e, i) => <li key={i}><b>{e.status}</b>{e.location ? <span>{e.location}</span> : null}<br /><small>{e.at ? when(e.at) : ""}</small></li>)}
+                    </ul>
+                  </details>
+                ) : null}
+              </div>
+            ) : null}
           </section>
 
           <section className="od-card" aria-label="Items">

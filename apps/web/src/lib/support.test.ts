@@ -33,7 +33,7 @@ describe("faq content", () => {
   it("answers quote the real policy numbers (7 days, COD limit, shipping)", () => {
     const all = TOPICS.flatMap((t) => t.faqs.map((f) => f.q + " " + f.a)).join(" ");
     expect(all).toContain("7 days");
-    expect(all).toContain("₹5,000");
+    expect(all).toContain("₹3,000");
     expect(all).toContain(FREE_SHIPPING_LABEL);
     expect(all).not.toContain("30 minutes");
   });

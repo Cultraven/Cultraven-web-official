@@ -8,6 +8,7 @@
  */
 
 import { create } from "zustand";
+import { MAX_QTY_PER_LINE } from "@/lib/constants";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { trackAddToCart } from "@/lib/meta/pixel";
 
@@ -25,7 +26,7 @@ export interface CartItem {
 }
 
 /** Most pieces of one shirt (same size and colour) a cart line can hold. */
-export const MAX_PER_LINE = 10;
+export const MAX_PER_LINE = MAX_QTY_PER_LINE;
 
 /** The one id for a product + size + colour, used by every "add to cart" button. */
 export const cartSku = (slug: string, size: string, color: string) => `${slug}-${size}-${(color || "default").toUpperCase().replace(/\s+/g, "-")}`;

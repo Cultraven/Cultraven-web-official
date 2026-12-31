@@ -8,8 +8,11 @@ import { canAdminTransition, isOrderStatus, isBackward, ORDER_STATUSES, ADMIN_TR
 import { customerOrderView, validId } from "@/lib/order-view";
 import { notifyStatusChange } from "@/lib/order-notify";
 import { releaseOrderStock } from "@/lib/inventory";
+import { adminMoveBlockedByShipmaxx, adminRefundBlockedByShipmaxx } from "@/lib/shipmaxx/guards";
 
 export const dynamic = "force-dynamic";
+/** The status this update would move the order to (undefined when it does not change it). */
+const changedStatusTo = (d: { fulfillmentStatus?: string }, from: string) => (d.fulfillmentStatus !== undefined && d.fulfillmentStatus !== from ? d.fulfillmentStatus : undefined);
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 const NO_STORE = { "Cache-Control": "no-store" };
 type Ctx = { params: Promise<{ id: string }> };
@@ -71,6 +74,11 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
     if (!cur) return NextResponse.json({ error: "Order not found" }, { status: 404 });
     const from = cur.fulfillmentStatus as string;
 
+    if (d.paymentStatus !== undefined) {
+      const refundBlocked = adminRefundBlockedByShipmaxx({ ...cur, fulfillmentStatus: (changedStatusTo(d, from) ?? from) as string }, d.paymentStatus);
+      if (refundBlocked) return NextResponse.json({ error: refundBlocked }, { status: 409 });
+    }
+
     const $set: Record<string, unknown> = {};
     const now = new Date();
     const changedStatus = d.fulfillmentStatus !== undefined && d.fulfillmentStatus !== from;
@@ -81,6 +89,8 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
         const allowed = isOrderStatus(from) ? ADMIN_TRANSITIONS[from] : [];
         return NextResponse.json({ error: `Can't move an order from "${from}" to "${to}".${allowed.length ? ` Allowed next: ${allowed.join(", ")}.` : " This order is finished."}` }, { status: 409 });
       }
+      const blocked = adminMoveBlockedByShipmaxx(cur, to);
+      if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
       if ((to === "cancelled" || (from === "return_requested" && to === "delivered")) && !d.note) {
         return NextResponse.json({ error: to === "cancelled" ? "Add a note with the cancellation reason" : "Add a note explaining why the return was rejected" }, { status: 422 });
       }

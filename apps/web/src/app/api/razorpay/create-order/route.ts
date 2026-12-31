@@ -28,8 +28,11 @@ import { Order } from "@/lib/models/Order";
 import { Product } from "@/lib/models/Product";
 import { currentCustomer } from "@/lib/customer-auth";
 import { validateCoupon } from "@/lib/promotion-service";
-import { COD_MAX_LIMIT } from "@/lib/constants";
-import { codFeeFor, shippingFeePaise } from "@/lib/shipping";
+import { COD_MAX_LIMIT, COD_MAX_LABEL, MAX_QTY_PER_LINE } from "@/lib/constants";
+import { resolveDelivery } from "@/lib/delivery-quote";
+import { codBlockReason } from "@/lib/cod-rules";
+import { triggerShipmaxxSync } from "@/lib/shipmaxx/order-sync";
+import { OtpError, checkCodToken, consumeCodToken, releaseCodToken } from "@/lib/cod-otp";
 import { imagesForColor } from "@/lib/color-images";
 import { sendPurchaseForOrder } from "@/lib/meta/capi";
 
@@ -39,7 +42,7 @@ export const maxDuration = 30; // email is sent after the response: leave room f
 const BodySchema = z.object({
   items: z.array(z.object({
     slug: z.string().min(1).max(200),
-    quantity: z.number().int().min(1).max(20),
+    quantity: z.number().int().min(1).max(MAX_QTY_PER_LINE),
     size: z.string().max(40).optional(),
     color: z.string().max(60).optional(),
   })).min(1, "Cart is empty").max(50),
@@ -50,6 +53,8 @@ const BodySchema = z.object({
   address: CheckoutAddress, // line1/line2/city/state/pincode; pincode prefix must belong to the chosen state (else 422)
   paymentMethod: z.enum(["razorpay", "cod"]).default("razorpay"),
   couponCode: z.string().max(40).optional(),
+  /** Cash on Delivery only: the proof from /api/cod/otp/verify (the customer typed the code we emailed). */
+  codToken: z.string().max(600).optional(),
   idempotencyKey: z.string().min(8).max(80).regex(/^[A-Za-z0-9_-]+$/).optional(),
   /** Meta tracking: only present when the shopper accepted the cookie banner. */
   tracking: z.object({
@@ -196,8 +201,10 @@ export async function POST(req: NextRequest) {
     // 4. Compute shipping and COD fees
     // Delivery depends on WHERE it goes and how big the parcel is (lib/shipping.ts); free from the free-delivery line up.
     const pieces = items.reduce((s, i) => s + i.quantity, 0);
-    const shippingPaise = shippingFeePaise({ subtotalPaise, quantity: pieces, to: address });
-    const codFeePaise = paymentMethod === "cod" ? codFeeFor(subtotalPaise - promo.discountPaise + shippingPaise) : 0;
+    // The server decides: can we deliver here (and COD?), what delivery costs. ShipMaxx answers when it is set up; otherwise the rate card.
+    const delivery = await resolveDelivery({ to: address, subtotalPaise, discountPaise: promo.discountPaise, pieces, paymentMethod });
+    if (!delivery.ok) return NextResponse.json({ error: delivery.error, code: delivery.code }, { status: 422 });
+    const { shippingPaise, codFeePaise } = delivery;
 
     const amountPaise = subtotalPaise - promo.discountPaise + shippingPaise + codFeePaise;
 
@@ -205,9 +212,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Minimum order amount is ₹1" }, { status: 400 });
     }
 
-    // Maximum ₹5,000 for COD
+    // Cash on Delivery has a maximum order value (lib/constants.ts)
     if (paymentMethod === "cod" && amountPaise > COD_MAX_LIMIT) {
-      return NextResponse.json({ error: "Cash on Delivery is not available when the order total (including the COD fee) is above ₹5,000. Please pay online." }, { status: 400 });
+      return NextResponse.json({ error: `Cash on Delivery is not available when the order total (including the COD fee) is above ${COD_MAX_LABEL}. Please pay online.` }, { status: 400 });
+    }
+
+    // Cash on Delivery: allowed for this phone number, and confirmed by the emailed code (single use).
+    let codJti: string | undefined;
+    if (paymentMethod === "cod") {
+      const block = await codBlockReason(phone);
+      if (block) return NextResponse.json({ error: block.error, code: block.code }, { status: 409 });
+      try {
+        codJti = (await checkCodToken(result.data.codToken, { userId, email, phone })).jti;
+      } catch (e) {
+        if (e instanceof OtpError) return NextResponse.json({ error: e.message, code: "COD_OTP_REQUIRED" }, { status: 403 });
+        throw e;
+      }
     }
 
     let razorpayOrderId = null;
@@ -239,6 +259,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: reserved.remaining > 0 ? `Only ${reserved.remaining} left in size ${reserved.size} of ${t}. Please reduce the quantity.` : `${t} (size ${reserved.size}) just sold out.`, code: "OUT_OF_STOCK" }, { status: 409 });
     }
 
+    // The code works for ONE order: use it up now (atomically). If something fails below, it is handed back.
+    if (codJti && !(await consumeCodToken(codJti))) {
+      await releaseSizeStock(reserved.reserved);
+      return NextResponse.json({ error: "That code was already used. Please confirm your Cash on Delivery order again.", code: "COD_OTP_REQUIRED" }, { status: 403 });
+    }
+
     // Create DB order
     let newOrder: any;
     try {
@@ -265,6 +291,8 @@ export async function POST(req: NextRequest) {
         state: address.state,
         pincode: address.pincode,
       },
+      shippingQuote: delivery.quote,
+      ...(paymentMethod === "cod" ? { codVerifiedAt: new Date() } : {}),
       paymentMethod,
       // Omit entirely for COD: a stored null would collide on the unique razorpayOrderId index.
       ...(razorpayOrderId ? { razorpayOrderId } : {}),
@@ -273,6 +301,7 @@ export async function POST(req: NextRequest) {
     });
     } catch (err) {
       await releaseSizeStock(reserved.reserved); // the order was not saved: give the units back
+      if (codJti) await releaseCodToken(codJti).catch(() => undefined); // ...and the customer's code
       throw err;
     }
 
@@ -280,6 +309,7 @@ export async function POST(req: NextRequest) {
       // Emails go out after the response is sent; a mail failure can never fail or delay the order.
       after(() => notifyOrderPlaced(String(newOrder._id)));
       after(() => sendPurchaseForOrder(String(newOrder._id))); // a confirmed Cash on Delivery order is a purchase
+      after(() => triggerShipmaxxSync(String(newOrder._id))); // confirmed by the emailed code: send it to ShipMaxx (only when switched on)
       return NextResponse.json({ orderId: newOrder._id }, { status: 200 });
     }
 

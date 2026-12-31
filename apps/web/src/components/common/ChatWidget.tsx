@@ -13,7 +13,7 @@ import { supportConfig } from "@/lib/support";
 import { useInstagramUrl } from "@/components/common/SocialLinksContext";
 import { profileName } from "@/lib/cms/social";
 import { FREE_SHIPPING_LABEL, COD_MAX_LABEL } from "@/lib/constants";
-import { COD_MIN_LABEL, COD_PERCENT_LABEL, ZONE_FEES_TEXT } from "@/lib/shipping";
+import { DELIVERY_ESTIMATE_SENTENCE } from "@/lib/shipping";
 
 const WHATSAPP_NUMBER = supportConfig().whatsapp; // the registered support line unless NEXT_PUBLIC_WHATSAPP_NUMBER overrides it
 
@@ -22,12 +22,12 @@ const FAQ: { patterns: string[]; answer: string }[] = [
   {
     patterns: ["shipping", "delivery", "ship", "deliver", "how long"],
     answer:
-      `We offer free shipping on orders of ${FREE_SHIPPING_LABEL} or more. Below that, delivery is by place: ${ZONE_FEES_TEXT}. Standard delivery takes 4–6 business days.`,
+      `We offer free shipping on orders of ${FREE_SHIPPING_LABEL} or more. Below that, the delivery fee depends on your pincode and is shown at checkout before you pay. ${DELIVERY_ESTIMATE_SENTENCE}`,
   },
   {
     patterns: ["return", "exchange", "refund", "size wrong", "wrong size"],
     answer:
-      "Easy 7-day returns! Items must be unworn with original tags. For exchanges, you have 15 days. Initiate returns from your account dashboard.",
+      "Easy 7-day returns! Items must be unworn with original tags. We do not offer size exchanges, so please check the size guide before ordering. If an item is damaged, defective or wrong, message us with a photo and we will replace it or refund you. Start returns from your account dashboard.",
   },
   {
     patterns: ["size", "sizing", "fit", "measurements", "guide"],
@@ -37,7 +37,7 @@ const FAQ: { patterns: string[]; answer: string }[] = [
   {
     patterns: ["cod", "cash on delivery", "pay on delivery"],
     answer:
-      `Yes! COD is available on orders up to ${COD_MAX_LABEL} in select pincodes. A COD handling charge of ${COD_MIN_LABEL} (or ${COD_PERCENT_LABEL} of the order on larger orders) applies. Check availability at checkout.`,
+      `Yes! COD is available on orders up to ${COD_MAX_LABEL} in select pincodes. A small COD fee applies and is shown at checkout. We confirm COD orders with a code sent to your email. Check availability at checkout.`,
   },
   {
     patterns: ["track", "tracking", "where is my order", "order status"],

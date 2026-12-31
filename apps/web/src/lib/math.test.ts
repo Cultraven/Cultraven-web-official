@@ -41,7 +41,7 @@ describe('Order Math & Pricing Rules', () => {
   });
 
   test('COD payment incurs COD fee regardless of shipping', () => {
-    const below = FREE_SHIPPING_THRESHOLD - 100;
+    const below = 89900; // ₹899: below the free-delivery line, small enough for the flat COD fee
     const res1 = calculateTotal(below, '', 'cod'); // Below threshold
     expect(res1.shipping).toBe(3200);
     expect(res1.codFee).toBe(3300); // flat part of the COD fee
@@ -70,9 +70,9 @@ describe('Order Math & Pricing Rules', () => {
   });
 
   test('COD limits are checked correctly', () => {
-    // The maximum COD limit is 5,000. So an order above this should throw or fail.
+    // The maximum COD limit is 3,000. So an order above this should throw or fail.
     // In actual implementation it is checked via route.ts.
     // Let's test the constants.
-    expect(COD_MAX_LIMIT).toBe(500000);
+    expect(COD_MAX_LIMIT).toBe(300000); // Rs 3,000, owner-approved 2026-12-30
   });
 });

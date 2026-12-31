@@ -16,8 +16,8 @@ export type ShippingZone = "within-city" | "within-state" | "metro" | "rest-of-i
 export const ORIGIN = { city: "Indore", state: "Madhya Pradesh", pincodePrefix: "452" } as const;
 /** Our cushion on top of the courier's rate card (covers packing, re-attempts and rate changes). */
 export const MARKUP_PERCENT = 10;
-/** Average weight of one piece when packed, in kg. A parcel is billed per 0.5 kg slab. Change here if the clothes get heavier. */
-export const ITEM_WEIGHT_KG = 0.4;
+/** Weight of one piece when packed, in kg (client's figure: 1 piece = 250 g, 2 = 500 g, 3 = 750 g). A parcel is billed per 0.5 kg slab. */
+export const ITEM_WEIGHT_KG = 0.25;
 export const SLAB_KG = 0.5;
 
 /** [first slab, each further slab] in paise. */
@@ -58,7 +58,7 @@ export function shippingZone(to: ShipTo): ShippingZone {
 export const slabsFor = (quantity: number): number => Math.max(1, Math.ceil((Math.max(1, Math.floor(quantity)) * ITEM_WEIGHT_KG) / SLAB_KG - 1e-9));
 
 /** courier cost in paise -> what the customer pays: +10%, rounded up to a whole rupee. */
-const withMarkup = (paise: number) => Math.ceil((paise * (100 + MARKUP_PERCENT)) / 10000) * 100;
+export const withMarkup = (paise: number) => Math.ceil((paise * (100 + MARKUP_PERCENT)) / 10000) * 100;
 
 /** Delivery fee in paise for this zone and parcel size (ignores the free-delivery rule). */
 export function zoneFeePaise(zone: ShippingZone, quantity = 1): number {
@@ -78,16 +78,10 @@ export function codFeeFor(payablePaise: number): number {
   return withMarkup(Math.max(COURIER_COD_FLAT, percent));
 }
 
-// ── words for pages, FAQ and the chat (always derived from the numbers above) ──
-const rs = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
-export const zoneFeeLabel = (zone: ShippingZone, quantity = 1) => rs(zoneFeePaise(zone, quantity));
-/** "₹32" - the cheapest delivery fee (a one-piece parcel inside Indore). */
-export const SHIPPING_FROM_LABEL = zoneFeeLabel("within-city");
-/** "₹33" - the smallest COD fee. */
-export const COD_MIN_LABEL = rs(codFeeFor(0));
-/** "1.98%" - what the COD fee is on larger orders (courier 1.8% + our 10%). */
-export const COD_PERCENT_LABEL = `${((COURIER_COD_PERCENT_X10 / 10) * (100 + MARKUP_PERCENT)) / 100}%`;
-/** One line per place, cheapest first, for policy text: "Within Indore ₹32, Rest of Madhya Pradesh ₹39, ..." */
-export const ZONE_FEES_TEXT = (["within-city", "within-state", "rest-of-india", "north-east"] as ShippingZone[]).map((z) => `${ZONE_LABEL[z]} ${zoneFeeLabel(z)}`).join(", ");
-/** About what each further 0.5 kg slab adds, per place, for the terms: "₹28 / ₹33 / ₹44 / ₹56" */
-export const EXTRA_SLAB_TEXT = (["within-city", "within-state", "rest-of-india", "north-east"] as ShippingZone[]).map((z) => rs(withMarkup(COURIER_RATES[z][1]))).join(" / ");
+// ── words for pages, FAQ and the chat ──
+// Delivery and COD fees are NOT written into policy pages, the FAQ or the chat any more (owner decision 2026-12-31):
+// they depend on the pincode and ShipMaxx's live price, and are shown at checkout before the customer pays.
+/** The delivery time we tell customers. An estimate, never a promise. ONE place; the pages, FAQ and chat all use it. */
+export const DELIVERY_ESTIMATE = "5–8 business days";
+/** The sentence used wherever the time is mentioned, so the 'not guaranteed' part is never forgotten. */
+export const DELIVERY_ESTIMATE_SENTENCE = `Estimated delivery is ${DELIVERY_ESTIMATE} after dispatch, depending on your location. Remote locations can take longer than 8 days. This is an estimate, not a guarantee.`;

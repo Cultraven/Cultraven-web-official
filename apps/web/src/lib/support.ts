@@ -4,7 +4,7 @@
  * the checkout and order rules use, so the help text can't drift from what the site actually does.
  */
 import { FREE_SHIPPING_THRESHOLD, COD_MAX_LIMIT } from "@/lib/constants";
-import { COD_MIN_LABEL, COD_PERCENT_LABEL, ZONE_FEES_TEXT } from "@/lib/shipping";
+import { DELIVERY_ESTIMATE_SENTENCE } from "@/lib/shipping";
 import { CANCEL_WINDOW_DAYS, RETURN_WINDOW_DAYS } from "@/lib/order-lifecycle";
 import { BUSINESS } from "@/lib/business";
 
@@ -77,8 +77,8 @@ export const TOPICS: Topic[] = [
     icon: "box",
     faqs: [
       { q: "How do I track my order?", a: "Open Account → Orders and tap Track & details on your order. You'll see each stage — Order placed, Confirmed, Packed, Shipped, Out for delivery, Delivered — with times, plus the courier name and tracking number once it ships. We also email you at every step." },
-      { q: "How long does delivery take?", a: "Standard delivery takes 4–6 business days after your order ships. Orders are usually packed within 1–2 business days. Remote pincodes can take a little longer." },
-      { q: "What are the shipping charges?", a: `Shipping is free on orders of ${inr(FREE_SHIPPING_THRESHOLD)} and above. Below that, delivery depends on where we send it: ${ZONE_FEES_TEXT} for a small parcel. The exact amount is shown at checkout before you place the order.` },
+      { q: "How long does delivery take?", a: `${DELIVERY_ESTIMATE_SENTENCE} Orders are usually packed within 1–2 business days.` },
+      { q: "What are the shipping charges?", a: `Shipping is free on orders of ${inr(FREE_SHIPPING_THRESHOLD)} and above. Below that, a delivery fee applies. It depends on your pincode and the size of the parcel, and the exact amount is shown at checkout before you place the order.` },
       { q: "I didn't get an order confirmation email.", a: "Check your spam or promotions folder first. Your order is always saved — open Account → Orders to see it, and you can download the receipt from there. If you still can't find it, message us on WhatsApp with your registered email." },
       { q: "Can I change my delivery address?", a: "You can change the address before the order is packed. Message us on WhatsApp straight away with your order number and the new address — once it has shipped the courier can't be redirected." },
       { q: "The courier couldn't deliver my order. What now?", a: "The courier usually tries again the next working day. Keep your phone reachable, or tell us a better time on WhatsApp. After repeated failed attempts the order returns to us and any online payment is refunded." },
@@ -101,12 +101,12 @@ export const TOPICS: Topic[] = [
   {
     slug: "returns",
     title: "Returns & exchanges",
-    blurb: `${RETURN_WINDOW_DAYS}-day easy returns, size exchanges`,
+    blurb: `${RETURN_WINDOW_DAYS}-day easy returns, replacements for damaged or wrong items`,
     icon: "refresh",
     faqs: [
       { q: "What is your return policy?", a: `You can return an order within ${RETURN_WINDOW_DAYS} days of delivery. Items must be unworn, unwashed, and have the original tags. Sale and clearance items can't be returned. If a piece arrives wrong or damaged, tell us and we'll sort it.` },
       { q: "How do I request a return?", a: "Account → Orders → open the delivered order → Return / exchange. Choose a reason, add a note, and submit. We review it and email you; once approved we arrange the pickup and refund." },
-      { q: "How do I exchange for a different size?", a: `Contact us within 15 days of delivery with your order number and the size you want. If it's in stock we'll swap it; otherwise you can return the item for a refund.` },
+      { q: "Can I exchange for a different size?", a: "We do not offer size exchanges, so please check the size guide before you order. If an item arrives damaged, defective or wrong, message us with your order number and a photo and we will replace it or refund you." },
       { q: "I received a damaged or wrong item.", a: "We're sorry! Raise a return right away from the order page, choose Received damaged or Wrong item received, and include a photo on WhatsApp so we can fast-track a replacement or refund." },
       { q: "When do I get my refund for a return?", a: "After the returned item reaches us and passes a quick check, the refund is issued to your original payment method within 5–7 business days. For Cash on Delivery orders we'll ask for your UPI ID or bank details." },
       { q: "Can I return a sale or limited-edition item?", a: "Sale and clearance items can't be returned. Limited-edition items follow the normal 7-day return window. If a piece arrives wrong or damaged, tell us and we'll sort it." },
@@ -118,7 +118,7 @@ export const TOPICS: Topic[] = [
     blurb: "COD, online payment, coupons, refunds",
     icon: "card",
     faqs: [
-      { q: "Which payment methods do you accept?", a: `Cash on Delivery is available now (a handling fee of ${COD_MIN_LABEL}, or ${COD_PERCENT_LABEL} of the order on larger orders, applies, for orders up to ${inr(COD_MAX_LIMIT)}). Online payment by UPI, cards and netbanking via Razorpay is being switched on — you'll see it as an option at checkout as soon as it's live.` },
+      { q: "Which payment methods do you accept?", a: `Cash on Delivery is available now for orders up to ${inr(COD_MAX_LIMIT)} (a small COD fee, shown at checkout, applies, and we confirm the order with a code sent to your email). Online payment by UPI, cards and netbanking via Razorpay is being switched on — you'll see it as an option at checkout as soon as it's live.` },
       { q: "Is Cash on Delivery available everywhere?", a: `COD is available on orders up to ${inr(COD_MAX_LIMIT)}. If your order is above that, or COD isn't offered for your pincode, you'll see it greyed out at checkout.` },
       { q: "My payment failed but money was deducted.", a: "Don't worry — failed payments are automatically reversed to your account within 5–7 business days. If it hasn't come back after that, share the payment ID with us and we'll trace it." },
       { q: "How do coupon codes work?", a: "Enter your code in the cart. One code can be used per order, and some codes need a minimum order value — the cart tells you exactly why a code can't be applied." },
@@ -164,7 +164,7 @@ export const POPULAR: { topic: string; q: string }[] = [
   { topic: "payments-refunds", q: "How long do refunds take?" },
   { topic: "orders-delivery", q: "How long does delivery take?" },
   { topic: "payments-refunds", q: "Which payment methods do you accept?" },
-  { topic: "returns", q: "How do I exchange for a different size?" },
+  { topic: "returns", q: "Can I exchange for a different size?" },
   { topic: "account", q: "I forgot my password." },
 ];
 

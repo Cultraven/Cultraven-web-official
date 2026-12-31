@@ -19,7 +19,13 @@ type Order = {
   deliveredAt?: string | null; courierName?: string; trackingNumber?: string; trackingUrl?: string;
   cancelReason?: string; returnReason?: string; cancelRequestedAt?: string | null; cancelRequestReason?: string;
   statusHistory?: Event[]; adminNotes?: { text: string; at: string }[]; allowedNext?: OrderStatus[];
+  codVerifiedAt?: string | null;
+  shipmaxxReturn?: { state?: string; returnOrderId?: number; awb?: string; courier?: string; note?: string; trackingStatus?: string };
+  shipmaxx?: { state?: string; orderId?: number; orderNumber?: string; note?: string; verifiedAt?: string | null; claimedAt?: string | null; awbState?: string; awb?: string; awbCourier?: string; awbNote?: string; awbCreatedAt?: string | null; awbCancelledAt?: string | null; trackingCheckedAt?: string | null; tracking?: { status?: string; location?: string; at?: string | null } };
+  shippingQuote?: { charged?: string; chargedPaise?: number; rateCardPaise?: number; shipmaxxRatePaise?: number; courierName?: string; etaDays?: number; fallbackReason?: string };
 };
+
+const SM_STATE: Record<string, string> = { not_sent: "Not sent to ShipMaxx yet", creating: "Being sent to ShipMaxx…", created: "At ShipMaxx", review: "Needs a person to check", failed: "ShipMaxx did not accept it" };
 
 const TONES: Record<string, "warn" | "info" | "success" | "danger" | "neutral"> = {
   processing: "warn", confirmed: "info", packed: "info", on_hold: "warn", shipped: "info", out_for_delivery: "info",
@@ -122,6 +128,19 @@ export default function OrderDetailsClient({ id }: { id: string }) {
   const [tno, setTno] = useState("");
   const [turl, setTurl] = useState("");
   const [resending, setResending] = useState(false);
+  const [smBusy, setSmBusy] = useState(false);
+  const [smLink, setSmLink] = useState("");
+  const [smChecked, setSmChecked] = useState(false);
+  const [shipping, setShipping] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelOrderToo, setCancelOrderToo] = useState(false);
+  const [awbBusy, setAwbBusy] = useState(false);
+  const [trackBusy, setTrackBusy] = useState(false);
+  const [retBusy, setRetBusy] = useState(false);
+  const [carrierId, setCarrierId] = useState("");
+  const [awbFound, setAwbFound] = useState("");
+  const confirmShip = useConfirm();
   const order = data?.order;
 
   useEffect(() => {
@@ -143,6 +162,104 @@ export default function OrderDetailsClient({ id }: { id: string }) {
       return false;
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function shipmaxxAction(body: Record<string, unknown>) {
+    setSmBusy(true);
+    try {
+      const r = await fetch(`/api/admin/orders/${id}/shipmaxx`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      toast(j.message || "Done");
+      setSmChecked(false); setSmLink("");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not update ShipMaxx", "error");
+    } finally {
+      setSmBusy(false);
+      reload();
+    }
+  }
+
+  async function awbAction(body: Record<string, unknown>) {
+    setAwbBusy(true);
+    try {
+      const r = await fetch(`/api/admin/orders/${id}/shipping-number`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok && !j.held) throw new Error(j.error || `HTTP ${r.status}`);
+      if (j.held) toast(j.error || "Held: check ShipMaxx before doing anything else.", "error");
+      else toast(j.message || "Done");
+      setCancelOpen(false); setCancelReason(""); setCancelOrderToo(false); setAwbFound("");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not update the shipping number", "error");
+    } finally {
+      setAwbBusy(false);
+      reload();
+    }
+  }
+
+  async function checkCourier() {
+    setTrackBusy(true);
+    try {
+      const r = await fetch(`/api/admin/orders/${id}/track`, { method: "POST" });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+      toast(j.message || "Checked");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not check the courier", "error");
+    } finally {
+      setTrackBusy(false);
+      reload();
+    }
+  }
+
+  async function returnAction(body: Record<string, unknown>) {
+    setRetBusy(true);
+    try {
+      const r = await fetch(`/api/admin/orders/${id}/return`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok && !j.held) throw new Error(j.error || `HTTP ${r.status}`);
+      if (j.held) toast(j.error || "Held: check ShipMaxx before doing anything else.", "error"); else toast(j.message || "Done");
+      setCarrierId("");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not update the return", "error");
+    } finally {
+      setRetBusy(false);
+      reload();
+    }
+  }
+
+  async function cancelNumber() {
+    const ok = await confirmShip({
+      title: "Cancel this shipping number?",
+      message: `The courier will be stopped and ShipMaxx returns the shipping charge to your wallet.${cancelOrderToo ? " The ORDER will be cancelled too and the customer will be emailed." : " The order itself stays as it is."} If the parcel is already moving, ShipMaxx may refuse; then nothing changes.`,
+      confirmLabel: "Cancel shipping number",
+      danger: true,
+    });
+    if (ok) await awbAction({ action: "cancel", reason: cancelReason.trim(), alsoCancelOrder: cancelOrderToo });
+  }
+
+  async function approveAndShip() {
+    if (!order) return;
+    const cod = order.paymentMethod === "cod";
+    const ok = await confirmShip({
+      title: "Approve and ship this order?",
+      message: `This creates the shipping number and label at ShipMaxx and CHARGES YOUR SHIPMAXX WALLET. It cannot be undone from here (cancelling is a separate step).${cod ? ` The courier will collect ₹${((order.totalPaise ?? 0) / 100).toLocaleString("en-IN")} in cash.` : " The customer has already paid online."}`,
+      confirmLabel: "Approve and ship",
+    });
+    if (!ok) return;
+    setShipping(true);
+    try {
+      const r = await fetch(`/api/admin/orders/${id}/ship`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok && !j.held) throw new Error(j.error || `HTTP ${r.status}`);
+      if (j.held) toast(j.error || "Held: check ShipMaxx before doing anything else.", "error");
+      else toast(j.message || "Shipping number created");
+    } catch (e) {
+      toast(e instanceof Error ? e.message : "Could not create the shipping number", "error");
+    } finally {
+      setShipping(false);
+      reload();
     }
   }
 
@@ -287,6 +404,114 @@ export default function OrderDetailsClient({ id }: { id: string }) {
               </>
             )}
           </Card>
+
+          <Card title="ShipMaxx">
+            {(() => {
+              const sm = order.shipmaxx;
+              const state = sm?.state ?? "not_sent";
+              const q = order.shippingQuote;
+              return (
+                <>
+                  <p style={{ margin: "0 0 6px" }}><b>{SM_STATE[state] ?? state}</b>{sm?.orderId ? ` · ShipMaxx order #${sm.orderId}` : ""}{sm?.verifiedAt ? " · checked: matches" : sm?.orderId ? " · not checked yet" : ""}</p>
+                  {sm?.orderNumber ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Order number sent: {sm.orderNumber}</p> : null}
+                  {sm?.note ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>{sm.note}</p> : null}
+                  {order.paymentMethod === "cod" ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>{order.codVerifiedAt ? `COD confirmed with the emailed code on ${fmt(order.codVerifiedAt)}` : "COD was not confirmed with a code (an order from before this check existed)."}</p> : null}
+                  {q ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Delivery charged ₹{((q.chargedPaise ?? 0) / 100).toLocaleString("en-IN")} ({q.charged === "shipmaxx" ? "ShipMaxx rate" : "rate card"}){q.shipmaxxRatePaise ? ` · ShipMaxx quoted ₹${(q.shipmaxxRatePaise / 100).toLocaleString("en-IN")}${q.courierName ? ` (${q.courierName})` : ""}` : q.fallbackReason ? " · ShipMaxx was not asked/available" : ""}</p> : null}
+                  {sm?.awb ? <p style={{ margin: "8px 0 6px" }}><b>Shipping number:</b> {sm.awb}{sm.awbCourier ? ` · ${sm.awbCourier}` : ""}</p> : null}
+                  {sm?.tracking?.status ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Courier says: <b>{sm.tracking.status}</b>{sm.tracking.location ? ` · ${sm.tracking.location}` : ""}{sm.trackingCheckedAt ? ` · checked ${fmt(sm.trackingCheckedAt)}` : ""}</p> : null}
+                  {sm?.awbState === "cancelled" ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>This shipping number was cancelled at ShipMaxx{sm.awbCancelledAt ? ` on ${fmt(sm.awbCancelledAt)}` : ""}. ShipMaxx returns the shipping charge to your wallet.</p> : null}
+                  {sm?.awbState === "review" ? (
+                    <div style={{ marginTop: 6 }}>
+                      <Alert>{sm.awbNote ?? "The shipping number may or may not exist. Check ShipMaxx before doing anything else."}</Alert>
+                      {sm.awb ? (
+                        <div className="adm-actions" style={{ marginTop: 8 }}>
+                          <span className="adm-hint">I looked in ShipMaxx and:</span>
+                          <Button loading={awbBusy} onClick={() => awbAction({ action: "resolve", outcome: "cancelled" })}>It IS cancelled</Button>
+                          <Button loading={awbBusy} onClick={() => awbAction({ action: "resolve", outcome: "active" })}>It is still active</Button>
+                        </div>
+                      ) : (
+                        <div style={{ marginTop: 8 }}>
+                          <div className="adm-grid adm-grid-2">
+                            <Field label="A shipping number IS there. Type it exactly:"><input className="adm-input" value={awbFound} maxLength={60} onChange={(e) => setAwbFound(e.target.value.replace(/[^A-Za-z0-9\-_/]/g, ""))} /></Field>
+                            <div style={{ alignSelf: "end" }}><Button loading={awbBusy} disabled={awbFound.length < 4} onClick={() => awbAction({ action: "resolve", outcome: "found", awb: awbFound })}>Attach it (checked with ShipMaxx)</Button></div>
+                          </div>
+                          <div className="adm-actions" style={{ marginTop: 8 }}><Button loading={awbBusy} onClick={() => awbAction({ action: "resolve", outcome: "none" })}>There is NO shipping number: allow shipping again</Button></div>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+                  {sm?.awb && sm.awbState === "created" && !["delivered", "returned", "return_requested", "cancelled", "rto"].includes(order.fulfillmentStatus ?? "") ? (
+                    <div style={{ marginTop: 8 }}>
+                      <div className="adm-actions">
+                        <LinkButton href={`/api/admin/orders/${id}/label`} external>Download label (PDF)</LinkButton>
+                        <Button loading={trackBusy} onClick={checkCourier}>Check the courier now</Button>
+                        <Button onClick={() => setCancelOpen((v) => !v)}>{cancelOpen ? "Close" : "Cancel shipping number…"}</Button>
+                      </div>
+                      {cancelOpen ? (
+                        <div style={{ marginTop: 10 }}>
+                          <Field label="Why? (the reason is saved with your name)"><input className="adm-input" value={cancelReason} maxLength={200} onChange={(e) => setCancelReason(e.target.value)} placeholder="e.g. Customer asked to cancel" /></Field>
+                          <label className="adm-check" style={{ display: "flex", gap: 8, margin: "10px 0" }}><input type="checkbox" checked={cancelOrderToo} onChange={(e) => setCancelOrderToo(e.target.checked)} /> Also cancel the order (the customer is emailed{order.paymentStatus === "paid" ? " and the refund becomes pending" : ""})</label>
+                          <Button variant="danger" loading={awbBusy} disabled={cancelReason.trim().length < 3} onClick={cancelNumber}>Cancel the shipping number</Button>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {sm?.awbState === "failed" || (sm?.awbNote && !sm.awb && sm.awbState !== "review") ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Last shipping attempt: {sm?.awbNote}</p> : null}
+                  {state === "created" && sm?.verifiedAt && !sm.awb && (!sm.awbState || sm.awbState === "none" || sm.awbState === "failed") && ["processing", "confirmed", "packed"].includes(order.fulfillmentStatus ?? "") && !order.cancelRequestedAt ? (
+                    <div className="adm-actions" style={{ marginTop: 8 }}><Button variant="primary" loading={shipping} onClick={approveAndShip}>Approve and ship</Button><span className="adm-hint">Creates the shipping label and charges your ShipMaxx wallet.</span></div>
+                  ) : null}
+                  {state === "created" && !sm?.verifiedAt && !sm?.awb ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Can't ship yet: ShipMaxx's copy has not been checked against this order.</p> : null}
+                  {(state === "not_sent" || state === "failed") && (order.paymentMethod === "cod" ? !!order.codVerifiedAt : order.paymentStatus === "paid") ? (
+                    <div className="adm-actions" style={{ marginTop: 8 }}><Button variant="primary" loading={smBusy} onClick={() => shipmaxxAction({ action: "send" })}>{state === "failed" ? "Try sending to ShipMaxx again" : "Send to ShipMaxx"}</Button></div>
+                  ) : null}
+                  {state === "review" ? (
+                    <div style={{ marginTop: 8 }}>
+                      <p className="adm-hint" style={{ margin: "0 0 8px" }}>Open ShipMaxx and search for {sm?.orderNumber ?? "this order number"}. Then choose ONE:</p>
+                      <div className="adm-grid adm-grid-2">
+                        <Field label="It IS there: ShipMaxx order id"><input className="adm-input" inputMode="numeric" value={smLink} onChange={(e) => setSmLink(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 1042" /></Field>
+                        <div style={{ alignSelf: "end" }}><Button loading={smBusy} disabled={!smLink} onClick={() => shipmaxxAction({ action: "link", shipmaxxOrderId: Number(smLink) })}>Link it (checks it matches)</Button></div>
+                      </div>
+                      <label className="adm-check" style={{ display: "flex", gap: 8, margin: "10px 0 6px" }}><input type="checkbox" checked={smChecked} onChange={(e) => setSmChecked(e.target.checked)} /> It is NOT there: I searched ShipMaxx and found nothing</label>
+                      <Button loading={smBusy} disabled={!smChecked} onClick={() => shipmaxxAction({ action: "resend", confirmNotInShipmaxx: true })}>Send it again</Button>
+                    </div>
+                  ) : null}
+                </>
+              );
+            })()}
+          </Card>
+
+          {order.fulfillmentStatus === "return_requested" || order.shipmaxxReturn?.state ? (
+            <Card title="Return pickup (ShipMaxx)">
+              {(() => {
+                const rt = order.shipmaxxReturn;
+                const st = rt?.state ?? "none";
+                const viaShipmaxx = !!order.shipmaxx?.orderId;
+                return (
+                  <>
+                    {order.returnReason ? <p style={{ margin: "0 0 6px" }}><b>Customer's reason:</b> {order.returnReason}</p> : null}
+                    <p style={{ margin: "0 0 6px" }}><b>{{ none: "No pickup arranged yet", creating: "Creating the return order…", created: "Return order created at ShipMaxx", shipping: "Booking the pickup…", shipped: "Pickup booked", review: "Needs a person to check", failed: "ShipMaxx did not accept it" }[st] ?? st}</b>{rt?.returnOrderId ? ` · return #${rt.returnOrderId}` : ""}{rt?.awb ? ` · ${rt.awb}${rt.courier ? ` (${rt.courier})` : ""}` : ""}</p>
+                    {rt?.note ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>{rt.note}</p> : null}
+                    {rt?.trackingStatus ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Return courier says: <b>{rt.trackingStatus}</b></p> : null}
+                    {!viaShipmaxx && order.fulfillmentStatus === "return_requested" ? <p className="adm-hint">This order did not ship through ShipMaxx, so arrange the return pickup yourself.</p> : null}
+                    {viaShipmaxx && order.fulfillmentStatus === "return_requested" && (st === "none" || st === "failed") ? (
+                      <div className="adm-actions" style={{ marginTop: 8 }}><Button variant="primary" loading={retBusy} onClick={() => returnAction({ action: "approve" })}>Approve return pickup</Button><span className="adm-hint">Creates the return order at ShipMaxx. No money is spent yet.</span></div>
+                    ) : null}
+                    {st === "created" ? (
+                      <div style={{ marginTop: 8 }}>
+                        <div className="adm-grid adm-grid-2">
+                          <Field label="Courier (carrier) id" hint="Charges your wallet. Switched on only after ShipMaxx confirms where this id comes from."><input className="adm-input" inputMode="numeric" value={carrierId} onChange={(e) => setCarrierId(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 20" /></Field>
+                          <div style={{ alignSelf: "end" }}><Button loading={retBusy} disabled={!carrierId} onClick={() => returnAction({ action: "ship", carrierVariantId: Number(carrierId) })}>Create return shipment</Button></div>
+                        </div>
+                      </div>
+                    ) : null}
+                    {st === "review" ? <div className="adm-actions" style={{ marginTop: 8 }}><Button loading={retBusy} onClick={() => returnAction({ action: "recheck" })}>Ask ShipMaxx what is true</Button></div> : null}
+                    {st === "shipped" ? <div className="adm-actions" style={{ marginTop: 8 }}><Button loading={retBusy} onClick={() => returnAction({ action: "track" })}>Check the return courier</Button></div> : null}
+                    <p className="adm-hint" style={{ margin: "10px 0 0" }}>Mark the order "Returned" (which starts the customer's refund) only after the item has arrived and you have checked it.</p>
+                  </>
+                );
+              })()}
+            </Card>
+          ) : null}
 
           <Card title="Courier & tracking">
             <div className="adm-grid adm-grid-2">

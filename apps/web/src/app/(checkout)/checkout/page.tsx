@@ -93,6 +93,14 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
   const idemKey = useRef<string>("");
+  // Cash on Delivery is confirmed with a 6-digit code emailed to the customer (lib/cod-otp.ts). The token it returns is used for ONE order.
+  const codToken = useRef("");
+  const [otp, setOtp] = useState<{ stage: "idle" | "asking" | "sent" | "checking"; code: string; msg: string; to: string; wait: number }>({ stage: "idle", code: "", msg: "", to: "", wait: 0 });
+  useEffect(() => { // resend countdown
+    if (otp.wait <= 0) return;
+    const id = setTimeout(() => setOtp((o) => ({ ...o, wait: Math.max(0, o.wait - 1) })), 1000);
+    return () => clearTimeout(id);
+  }, [otp.wait]);
   const placed = useRef(false);
   const paymentInfoSent = useRef(false);
   const inflight = useRef(false); // synchronous guard: two clicks in one tick can't both pass `placing`
@@ -134,6 +142,28 @@ export default function CheckoutPage() {
 
   useEffect(() => { if (step === 2 && !shipTo) setStep(1); }, [step, shipTo]);
 
+  // ── Delivery check from the server: can we deliver here, COD there, what delivery costs (display only; the order route decides) ──
+  type ServerQuote = { ok: true; shippingPaise: number; codAvailable: boolean; etaDays: number | null } | { ok: false; error: string };
+  const [serverQuote, setServerQuote] = useState<{ key: string; q: ServerQuote } | null>(null);
+  const quoteKey = shipTo && items.length ? JSON.stringify([shipTo.pincode, shipTo.city, shipTo.state, method, couponCode ?? "", items.map((i) => [i.slug, i.size, i.quantity])]) : "";
+  useEffect(() => {
+    if (!quoteKey || !shipTo) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/shipping/quote", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pincode: shipTo.pincode, city: shipTo.city, state: shipTo.state, paymentMethod: method, couponCode: couponCode || undefined, items: items.map((i) => ({ slug: i.slug, quantity: i.quantity, size: i.size || "Free Size" })) }),
+        });
+        const d = await res.json().catch(() => null);
+        if (stale || !res.ok || !d) return; // keep the local estimate; the server still checks at order time
+        setServerQuote({ key: quoteKey, q: d.ok ? { ok: true, shippingPaise: Number(d.shippingPaise), codAvailable: d.codAvailable !== false, etaDays: typeof d.etaDays === "number" ? d.etaDays : null } : { ok: false, error: String(d.error || "We can't deliver to this pincode.") } });
+      } catch { /* offline or server busy: the local estimate stays */ }
+    }, 350);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [quoteKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sq = serverQuote && serverQuote.key === quoteKey ? serverQuote.q : null;
+
   // ── Totals (display only — the server recomputes) ──
   const t = useMemo(() => {
     const subtotal = items.reduce((s, i) => s + i.pricePaise * i.quantity, 0);
@@ -141,11 +171,11 @@ export default function CheckoutPage() {
     const discount = promo.isValid ? promo.discountPaise : 0;
     // Delivery depends on the delivery address (null = no address chosen yet; the server recomputes the real amount from the address).
     const pieces = items.reduce((s, i) => s + i.quantity, 0);
-    const shipping: number | null = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shipTo ? shippingFeePaise({ subtotalPaise: subtotal, quantity: pieces, to: shipTo }) : null;
+    const shipping: number | null = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shipTo ? (sq && sq.ok ? sq.shippingPaise : shippingFeePaise({ subtotalPaise: subtotal, quantity: pieces, to: shipTo })) : null;
     const codFee = codFeeFor(subtotal - discount + (shipping ?? 0));
     const cod = method === "cod" ? codFee : 0;
     return { subtotal, discount, shipping, codFee, cod, total: subtotal - discount + (shipping ?? 0) + cod };
-  }, [items, couponCode, method, shipTo]);
+  }, [items, couponCode, method, shipTo, sq]);
   const codAllowed = t.subtotal - t.discount + (t.shipping ?? 0) + t.codFee <= COD_MAX_LIMIT;
   useEffect(() => { if (!codAllowed && method === "cod" && online) setMethod("razorpay"); }, [codAllowed, method, online]);
   useEffect(() => { if (!online && method === "razorpay") setMethod("cod"); }, [online, method]); // online can't be chosen while Razorpay isn't configured
@@ -220,6 +250,30 @@ export default function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const askCode = async () => {
+    if (!shipTo || otp.stage === "asking") return;
+    setError(""); setOtp((o) => ({ ...o, stage: "asking", msg: "" }));
+    try {
+      const res = await fetch("/api/cod/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: shipTo.phone }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { setOtp((o) => ({ ...o, stage: o.to ? "sent" : "idle", msg: typeof d.error === "string" ? d.error : "Could not send the code. Please try again.", wait: typeof d.retryAfterSec === "number" ? Math.min(60, d.retryAfterSec) : o.wait })); return; }
+      setOtp({ stage: "sent", code: "", msg: "", to: String(d.to ?? "your email"), wait: 30 });
+    } catch { setOtp((o) => ({ ...o, stage: o.to ? "sent" : "idle", msg: "No connection. Please check your internet and try again." })); }
+  };
+  const confirmCode = async () => {
+    if (!shipTo || otp.stage !== "sent") return;
+    if (codToken.current) { await placeOrder(); return; } // already confirmed; an earlier attempt failed for another reason (stock, network...)
+    if (!/^\d{6}$/.test(otp.code)) { setOtp((o) => ({ ...o, msg: "Enter the 6-digit code from your email." })); return; }
+    setOtp((o) => ({ ...o, stage: "checking", msg: "" }));
+    try {
+      const res = await fetch("/api/cod/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: shipTo.phone, code: otp.code }) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || typeof d.codToken !== "string") { setOtp((o) => ({ ...o, stage: "sent", code: "", msg: typeof d.error === "string" ? d.error + (typeof d.triesLeft === "number" ? ` ${d.triesLeft} tries left.` : "") : "Could not check the code. Please try again." })); return; }
+      codToken.current = d.codToken;
+      await placeOrder();
+    } catch { setOtp((o) => ({ ...o, stage: "sent", msg: "No connection. Please check your internet and try again." })); }
+  };
+
   // ── Place order ──
   const ready = buyNow !== null && items.length > 0 && me !== null && addresses !== null;
   const blocker = useMemo(() => {
@@ -227,10 +281,11 @@ export default function CheckoutPage() {
     if (items.length === 0 || items.some((i) => !Number.isInteger(i.quantity) || i.quantity < 1)) return "Your cart is empty — add an item before checking out.";
     if (!shipTo) return "Add a valid delivery address first.";
     if (!me?.email) return "We couldn't load your account details. Please refresh the page.";
+    if (sq && !sq.ok) return sq.error;
     if (method === "razorpay" && !online) return "Online payment isn't available yet — please choose Cash on Delivery.";
     if (method === "cod" && !codAllowed) return online ? "Cash on Delivery isn't available for this order value — please pay online." : `Cash on Delivery isn't available above ${fmt(COD_MAX_LIMIT)}, and online payment isn't available yet.`;
     return "";
-  }, [ready, items, shipTo, me, method, online, codAllowed]);
+  }, [ready, items, shipTo, me, method, online, codAllowed, sq]);
 
   const placeOrder = async () => {
     if (inflight.current || placed.current) return;
@@ -264,6 +319,7 @@ export default function CheckoutPage() {
           paymentMethod: method,
           couponCode: couponCode || undefined,
           idempotencyKey: idemKey.current,
+          ...(method === "cod" && codToken.current ? { codToken: codToken.current } : {}),
           // lets the server report the Purchase to Meta once the order is confirmed (only when the shopper accepted cookies)
           ...(hasConsent() ? { tracking: { consent: true, ...metaBrowserIds(), sourceUrl: window.location.origin + "/order-success" } } : {}),
         }),
@@ -271,6 +327,7 @@ export default function CheckoutPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const msg = typeof data.error === "string" ? data.error : "Could not place your order. Please try again.";
+        if (data.code === "COD_OTP_REQUIRED") { codToken.current = ""; setOtp({ stage: "idle", code: "", msg: "", to: "", wait: 0 }); }
         // The server's address/contact rules rejected it: go back to the form with the reason (it's authoritative).
         if (res.status === 422 && data.issues && Object.keys(data.issues).some((k) => /^(name|phone|address)/.test(k))) {
           done();
@@ -407,9 +464,28 @@ export default function CheckoutPage() {
               {error ? <p role="alert" className="co-error">{error}</p> : null}
               {blocker && !placing ? <p role="status" className="co-fine" style={{ marginBottom: "0.5rem" }}>{blocker}</p> : null}
 
-              <button type="button" onClick={placeOrder} disabled={placing || !!blocker} className="cv-btn cv-btn-navy co-cta" id="checkout-place-order-btn">
-                {placing ? "PLACING YOUR ORDER…" : method === "cod" ? `PLACE ORDER · PAY ${fmt(t.total)} ON DELIVERY` : `PAY ${fmt(t.total)}`}
-              </button>
+              {method === "cod" && (otp.stage === "sent" || otp.stage === "checking") ? (
+                <div className="co-card" role="group" aria-label="Confirm Cash on Delivery">
+                  <p style={{ margin: "0 0 0.5rem", fontWeight: 800 }}>Enter the 6-digit code we emailed to {otp.to}</p>
+                  <input id="cod-otp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp.code} disabled={otp.stage === "checking" || placing}
+                    onChange={(e) => setOtp((o) => ({ ...o, code: e.target.value.replace(/\D/g, "").slice(0, 6), msg: "" }))}
+                    onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void confirmCode(); } }}
+                    placeholder="6-digit code" style={{ width: "100%", letterSpacing: "0.4em", fontSize: "1.3rem", textAlign: "center", marginBottom: "0.6rem" }} />
+                  {otp.msg ? <p role="alert" className="co-error">{otp.msg}</p> : null}
+                  <button type="button" onClick={confirmCode} disabled={otp.stage === "checking" || placing || (otp.code.length !== 6 && !codToken.current)} className="cv-btn cv-btn-navy co-cta" id="checkout-confirm-cod-btn">
+                    {otp.stage === "checking" || placing ? "PLACING YOUR ORDER…" : `CONFIRM & PLACE ORDER · PAY ${fmt(t.total)} ON DELIVERY`}
+                  </button>
+                  <button type="button" className="co-link" onClick={askCode} disabled={otp.wait > 0 || otp.stage === "checking" || placing}>{otp.wait > 0 ? `Send a new code in ${otp.wait}s` : "Send a new code"}</button>
+                </div>
+              ) : (
+                <>
+                  {method === "cod" && otp.msg ? <p role="alert" className="co-error">{otp.msg}</p> : null}
+                  <button type="button" onClick={method === "cod" ? askCode : () => void placeOrder()} disabled={placing || otp.stage === "asking" || !!blocker} className="cv-btn cv-btn-navy co-cta" id="checkout-place-order-btn">
+                    {placing ? "PLACING YOUR ORDER…" : method === "cod" ? (otp.stage === "asking" ? "SENDING CODE…" : `CONFIRM WITH EMAIL CODE · PAY ${fmt(t.total)} ON DELIVERY`) : `PAY ${fmt(t.total)}`}
+                  </button>
+                  {method === "cod" ? <p className="co-fine">For your safety we email a 6-digit code to confirm Cash on Delivery orders.</p> : null}
+                </>
+              )}
               <p className="co-fine">By placing your order you agree to our <Link href="/pages/terms">Terms</Link> and <Link href="/pages/returns">7-day return policy</Link>.</p>
             </div>
           )}

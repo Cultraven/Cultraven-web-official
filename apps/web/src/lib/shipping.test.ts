@@ -31,9 +31,10 @@ describe("delivery fee (Shiprocket rate card + 10%, rounded up to a whole rupee)
   });
 
   it("a heavier parcel pays for each further 0.5 kg slab", () => {
-    expect([1, 2, 3, 4].map(slabsFor)).toEqual([1, 2, 3, 4]); // 0.4 kg a piece: 0.4 / 0.8 / 1.2 / 1.6 kg -> 1 / 2 / 3 / 4 slabs
-    expect(zoneFeePaise("rest-of-india", 2)).toBe(Math.ceil((4320 + 3960) * 1.1 / 100) * 100); // 82.80 -> 91.08 -> 92
-    expect(zoneFeePaise("rest-of-india", 2)).toBeGreaterThan(zoneFeePaise("rest-of-india", 1));
+    expect([1, 2, 3, 4, 5].map(slabsFor)).toEqual([1, 1, 2, 2, 3]); // 0.25 kg a piece: 0.25 / 0.5 / 0.75 / 1.0 / 1.25 kg -> 1 / 1 / 2 / 2 / 3 slabs
+    expect(zoneFeePaise("rest-of-india", 3)).toBe(Math.ceil((4320 + 3960) * 1.1 / 100) * 100); // 3 pieces = 0.75 kg = 2 slabs: 82.80 -> 91.08 -> 92
+    expect(zoneFeePaise("rest-of-india", 3)).toBeGreaterThan(zoneFeePaise("rest-of-india", 1));
+    expect(zoneFeePaise("rest-of-india", 2)).toBe(zoneFeePaise("rest-of-india", 1)); // 2 pieces = 500 g = still one slab
     expect(zoneFeePaise("north-east", 5)).toBeGreaterThan(zoneFeePaise("rest-of-india", 5));
   });
 

@@ -17,6 +17,7 @@ import { z } from "zod";
 import { connectToDatabase } from "@/lib/db";
 import { Order } from "@/lib/models/Order";
 import { sendPurchaseForOrder } from "@/lib/meta/capi";
+import { triggerShipmaxxSync } from "@/lib/shipmaxx/order-sync";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 
@@ -84,6 +85,8 @@ export async function POST(req: NextRequest) {
     if (paid) after(() => notifyOrderPlaced(String(paid._id)));
     // Signature verified above: this is a real payment. (A repeated callback finds the order already sent and does nothing.)
     if (paid) after(() => sendPurchaseForOrder(String(paid._id)));
+    // Payment verified: send the order to ShipMaxx (only does anything when the owner has switched that on).
+    if (paid) after(() => triggerShipmaxxSync(String(paid._id)));
   } catch (err) {
     console.error("[verify] DB update failed:", err);
     // Still return verified: true — payment is real, webhook will handle DB
