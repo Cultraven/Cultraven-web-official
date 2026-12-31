@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeRedirect } from "@/lib/safe-redirect";
+import { emailInput } from "@/lib/input-filters";
 
 function LoginForm() {
   const router = useRouter();
@@ -128,7 +129,7 @@ function LoginForm() {
           <form onSubmit={handleLogin} noValidate style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
             <div>
               <label htmlFor="login-email" style={LABEL}>Email Address</label>
-              <input id="login-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} placeholder="you@example.com" style={{ ...INPUT, borderColor: error && !email ? "var(--color-crimson)" : "var(--color-navy)" }} />
+              <input id="login-email" type="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} value={email} onChange={(e) => setEmail(emailInput(e.target.value))} disabled={loading} placeholder="you@example.com" style={{ ...INPUT, borderColor: error && !email ? "var(--color-crimson)" : "var(--color-navy)" }} />
             </div>
 
             <div>
@@ -137,7 +138,7 @@ function LoginForm() {
                 <Link href="/forgot-password" style={{ fontFamily: "var(--font-sans)", fontSize: "0.75rem", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--color-lava)", textDecoration: "underline", padding: "12px 0" }}>Forgot?</Link>
               </div>
               <div style={{ position: "relative" }}>
-                <input id="login-password" type={showPw ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} placeholder="••••••••" style={{ ...INPUT, paddingRight: "3rem" }} />
+                <input id="login-password" type={showPw ? "text" : "password"} required autoComplete="current-password" maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} placeholder="••••••••" style={{ ...INPUT, paddingRight: "3rem" }} />
                 <button type="button" aria-label={showPw ? "Hide password" : "Show password"} onClick={() => setShowPw((p) => !p)} style={{ position: "absolute", right: "0", width: "44px", height: "44px", justifyContent: "center", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--color-gray)", padding: 0, display: "flex", alignItems: "center" }}>
                   {showPw
                     ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>

@@ -1,6 +1,6 @@
 /**
  * ShipMaxx settings. Everything comes from SERVER environment variables (never NEXT_PUBLIC_*, never from a request).
- * The values are entered by the owner in the hosting dashboard; only the NAMES are in .env.example.
+ * The values are entered by the owner in the hosting dashboard; nothing secret is ever kept in the repository.
  */
 import { ShipmaxxError } from "./errors";
 

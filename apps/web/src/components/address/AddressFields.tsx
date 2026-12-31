@@ -5,6 +5,7 @@
  */
 import React from "react";
 import { INDIA_STATES, normalizeMobile } from "@/lib/address-validation";
+import { digitsInput, personNameInput } from "@/lib/input-filters";
 import type { AddressForm, AddressLabel } from "./useAddressDraft";
 import "./address-form.css";
 
@@ -65,7 +66,7 @@ export function AddressFields({ f, idPrefix: p, showType = true, disabled = fals
         <div className="af-f">
           <label htmlFor={`${p}-name`}>Full name</label>
           <input id={`${p}-name`} ref={f.reg("name")} autoComplete="name" maxLength={60} value={d.name} disabled={disabled}
-            onChange={(ev) => f.setField("name", ev.target.value)} onBlur={() => f.blurField("name")}
+            onChange={(ev) => f.setField("name", personNameInput(ev.target.value, 60))} onBlur={() => f.blurField("name")}
             aria-invalid={!!e.name} aria-required="true" aria-describedby={e.name ? `${p}-name-err` : undefined} />
           {err(`${p}-name`, e.name ?? "")}
         </div>
@@ -83,7 +84,7 @@ export function AddressFields({ f, idPrefix: p, showType = true, disabled = fals
         <div className="af-f">
           <label htmlFor={`${p}-pin`}>Pincode</label>
           <input id={`${p}-pin`} ref={f.reg("pincode")} inputMode="numeric" autoComplete="postal-code" placeholder="6 digits" maxLength={6} value={d.pincode} disabled={disabled}
-            onChange={(ev) => f.setField("pincode", ev.target.value)} onBlur={() => f.blurField("pincode")}
+            onChange={(ev) => f.setField("pincode", digitsInput(ev.target.value, 6))} onBlur={() => f.blurField("pincode")}
             aria-invalid={pinInvalid} aria-required="true" aria-describedby={e.pincode ? `${p}-pin-err` : undefined} />
           {err(`${p}-pin`, e.pincode ?? "")}
           {!e.pincode && pin.status === "looking" ? <small className="af-hint">Checking pincode…</small> : null}

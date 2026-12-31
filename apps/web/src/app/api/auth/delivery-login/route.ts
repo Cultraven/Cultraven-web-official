@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import crypto from "crypto";
-import { clientIp, isSameOrigin, parseJsonBody, rateLimit, retryHeaders } from "@/lib/sanitize";
+import { clientIp, isSameOrigin, parseJsonBody, retryHeaders } from "@/lib/sanitize";
+import { dbRateLimit, dbRateLimitPeek, dbRecordHit, dbResetRateLimit } from "@/lib/db-rate-limit";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import bcrypt from "bcryptjs";
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const ip = clientIp(req);
-  const rl = rateLimit(`delivery-login:${ip}`, 5, 15 * 60 * 1000);
+  const rl = await dbRateLimit(`delivery-login:${ip}`, 5, 15 * 60 * 1000);
   if (!rl.ok) return NextResponse.json({ error: "Too many attempts. Try in 15 minutes." }, { status: 429, headers: retryHeaders(rl) });
 
   const body = await parseJsonBody(req, 2 * 1024);

@@ -23,7 +23,7 @@ const publicEnv = () => ({
   NEXT_PUBLIC_SUPPORT_PHONE: process.env.NEXT_PUBLIC_SUPPORT_PHONE,
 });
 
-/** Example numbers that shipped in .env.example / old defaults: treated as "not set" so a copied placeholder never reaches a customer. */
+/** Example numbers from old defaults: treated as "not set" so a copied placeholder never reaches a customer. */
 const PLACEHOLDER_NUMBERS = new Set(["919876543210", "919999999999"]);
 const realNumber = (v: string | undefined) => { const d = (v ?? "").replace(/\D/g, ""); return /^\d{10,15}$/.test(d) && !PLACEHOLDER_NUMBERS.has(d) ? d : ""; };
 

@@ -89,7 +89,7 @@ const J = { "content-type": "application/json" };
   await db.collection("products").deleteMany({});
   await db.collection("settings").deleteMany({ key: "razorpay" });
   const prodId = new mongoose.Types.ObjectId();
-  await db.collection("products").insertOne({ _id: prodId, title: "Smoke Hoodie", slug: "smoke-hoodie", description: "x", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7", images: [], pricePaise: 299900, mrpPaise: 399900, category: "hoodies", fit: "Oversized", sizes: ["M"], colors: [{ hex: "#000000", label: "Black" }], inStock: true, stockCount: 20, createdAt: new Date(), updatedAt: new Date(), marker });
+  await db.collection("products").insertOne({ _id: prodId, title: "Smoke Hoodie", slug: "smoke-hoodie", description: "x", image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7", images: [], pricePaise: 129900, mrpPaise: 159900, category: "hoodies", fit: "Oversized", sizes: ["M"], colors: [{ hex: "#000000", label: "Black" }], inStock: true, stockCount: 20, createdAt: new Date(), updatedAt: new Date(), marker });
   const pl = await call("GET", "/api/products?limit=5");
   ok(pl.status === 200 && pl.json?.products?.some((p) => p.slug === "smoke-hoodie"), "server and this script share the same local database");
   if (!(pl.json?.products ?? []).some((p) => p.slug === "smoke-hoodie")) { console.error("The server is not using the database this script targets. Aborting."); await mongoose.disconnect(); process.exit(3); }
@@ -98,7 +98,7 @@ const J = { "content-type": "application/json" };
   section("Authentication: NoSQL operators, enumeration, mass assignment, cookies");
   const email = `smoke.${Date.now()}@example.com`;
   const pw = "Sm0keTest-Passw0rd";
-  let r = await call("POST", "/api/auth/register", { body: { firstName: "Smoke", lastName: "Tester", email, password: pw, role: "admin", emailVerified: true, isAdmin: true } });
+  let r = await call("POST", "/api/auth/register", { body: { firstName: "Smoke", lastName: "Tester", email, phone: "9876512399", password: pw, role: "admin", emailVerified: true, isAdmin: true } });
   ok(r.status === 201, "register succeeds", String(r.status));
   const created = await db.collection("users").findOne({ email });
   ok(created && created.role === "customer" && created.emailVerified === false && created.isAdmin === undefined, "mass assignment: role/emailVerified/isAdmin from the body are ignored", JSON.stringify({ role: created?.role, ev: created?.emailVerified }));
@@ -150,16 +150,16 @@ const J = { "content-type": "application/json" };
   ok(got429 >= 3, "per-IP login limit (10/min) kicks in", `${got429} of 14 rejected`);
 
   // register / forgot / admin-login
-  r = await call("POST", "/api/auth/register", { body: { firstName: { $ne: 1 }, lastName: "x", email: "a@b.co", password: pw } });
+  r = await call("POST", "/api/auth/register", { body: { firstName: { $ne: 1 }, lastName: "x", email: "a@b.co", phone: "9876512399", password: pw } });
   ok(r.status === 400, "register rejects operator payload (400)", String(r.status));
-  r = await call("POST", "/api/auth/register", { raw: '{"firstName":"a","lastName":"b","email":"c@d.co","password":"Abcdefg1","__proto__":{"role":"admin"}}', headers: J });
+  r = await call("POST", "/api/auth/register", { raw: '{"firstName":"a","lastName":"b","email":"c@d.co","phone":"9876512399","password":"Abcdefg1","__proto__":{"role":"admin"}}', headers: J });
   ok(r.status === 400, "register rejects __proto__ key (400)", String(r.status));
-  r = await call("POST", "/api/auth/register", { body: { firstName: "<img src=x onerror=alert(1)>Bob", lastName: "Li\r\nBcc: x@y.z", email: `xss.${Date.now()}@example.com`, password: pw } });
+  r = await call("POST", "/api/auth/register", { body: { firstName: "<img src=x onerror=alert(1)>Bob", lastName: "Li\r\nBcc: x@y.z", email: `xss.${Date.now()}@example.com`, phone: "9876512399", password: pw } });
   const xssUser = await db.collection("users").findOne({ email: { $regex: "^xss\\." } });
-  ok(r.status === 201 && xssUser && !/[<>\r\n]/.test(xssUser.firstName + xssUser.lastName), "register strips HTML tags and CR/LF from names", xssUser ? JSON.stringify([xssUser.firstName, xssUser.lastName]) : "");
-  r = await call("POST", "/api/auth/register", { body: { firstName: "a", lastName: "b", email, password: pw } });
+  ok(r.status === 422 && !xssUser, "register REFUSES names with HTML or line breaks (nothing is stored)", `${r.status} ${xssUser ? JSON.stringify([xssUser.firstName, xssUser.lastName]) : "no account created"}`);
+  r = await call("POST", "/api/auth/register", { body: { firstName: "a", lastName: "b", email, phone: "9876512399", password: pw } });
   ok(r.status === 409, "duplicate email gives a clean 409", String(r.status));
-  r = await call("POST", "/api/auth/register", { body: { firstName: "a", lastName: "b", email: `long.${Date.now()}@example.com`, password: "Aa1" + "x".repeat(80) } });
+  r = await call("POST", "/api/auth/register", { body: { firstName: "a", lastName: "b", email: `long.${Date.now()}@example.com`, phone: "9876512399", password: "Aa1" + "x".repeat(80) } });
   ok(r.status === 422, "passwords over 72 bytes are refused (bcrypt would silently truncate them)", String(r.status));
   r = await call("POST", "/api/auth/forgot-password", { body: { email: { $ne: null } } });
   ok(r.status === 400, "forgot-password rejects operator payload", String(r.status));
@@ -217,6 +217,18 @@ const J = { "content-type": "application/json" };
   section("Prototype pollution and operators on every public JSON endpoint");
   const polluted = JSON.parse('{"__proto__":{"polluted":"yes","isAdmin":true}}');
   const buyerId = new mongoose.Types.ObjectId().toString();
+  // The site only accepts a session for an account that exists, so the test buyer is a real (throwaway) customer row.
+  await db.collection("users").insertOne({ _id: new mongoose.Types.ObjectId(buyerId), email: "smoke.customer@example.com", firstName: "Smoke", lastName: "Buyer", phone: "9876512399", role: "customer", status: "active", emailVerified: false, passwordHash: "$2b$12$9s7neH.qdeWx4UhLzJha/ezpb4lhi/yMiUQfrZAdyH1bkOfHedncO", createdAt: new Date(), updatedAt: new Date() });
+  // Any other customer the test uses needs a real (throwaway) account row too, because the site refuses sessions for accounts that do not exist.
+  const ensureUser = (id, email) => db.collection("users").insertOne({ _id: new mongoose.Types.ObjectId(id), email, firstName: "Smoke", lastName: "Extra", phone: "9876512399", role: "customer", status: "active", emailVerified: false, passwordHash: "$2b$12$9s7neH.qdeWx4UhLzJha/ezpb4lhi/yMiUQfrZAdyH1bkOfHedncO", createdAt: new Date(), updatedAt: new Date() });
+  // Cash on Delivery needs the emailed code. A real one cannot be read (only its hash is stored), so the test records a verified code and signs the proof exactly like lib/cod-otp.ts does.
+  const mintCodToken = async (userId, email, phone) => {
+    const id = new mongoose.Types.ObjectId();
+    const em = email.trim().toLowerCase();
+    await db.collection("codotps").insertOne({ _id: id, userId, email: em, phone, codeHash: "x", ip: "", tries: 0, expiresAt: new Date(Date.now() + 600e3), verifiedAt: new Date(), consumedAt: null, supersededAt: null, createdAt: new Date(), updatedAt: new Date() });
+    const b = Buffer.from(JSON.stringify({ v: 1, uid: userId, email: em, phone, jti: String(id), exp: Date.now() + 600e3 })).toString("base64url");
+    return `${b}.${crypto.createHmac("sha256", SESSION_SECRET).update(`cod-token:${b}`).digest("base64url")}`;
+  };
   const jsonTargets = [
     ["/api/contact", {}], ["/api/newsletter", {}], ["/api/reviews", customer(buyerId)], ["/api/razorpay/create-order", customer(buyerId)],
     ["/api/razorpay/verify", {}], ["/api/auth/register", {}], ["/api/auth/forgot-password", {}],
@@ -254,9 +266,9 @@ const J = { "content-type": "application/json" };
     r = await co(body, coIp);
     ok(is4xx(r) && r.status !== 429 && !LEAK.test(r.text), `create-order rejects ${label}`, String(r.status));
   }
-  r = await call("POST", "/api/razorpay/create-order", { body: order({ items: [{ slug: "smoke-hoodie", quantity: 1 }], paymentMethod: "cod", total: 1, totalPaise: 1, pricePaise: 1, userId: "someone-else" }), headers: customer(buyerId), ip: nextIp() });
+  r = await call("POST", "/api/razorpay/create-order", { body: order({ items: [{ slug: "smoke-hoodie", quantity: 1, size: "M", color: "Black" }], paymentMethod: "cod", codToken: await mintCodToken(buyerId, "smoke.buyer@example.com", "9845067291"), total: 1, totalPaise: 1, pricePaise: 1, userId: "someone-else" }), headers: customer(buyerId), ip: nextIp() });
   const placed = await db.collection("orders").findOne({ userId: buyerId });
-  ok(r.status === 200 && placed && placed.totalPaise === 299900 + 4900 && placed.userId === buyerId, "client-supplied prices/userId are ignored: total is server-computed, owner is the session", placed ? String(placed.totalPaise) : String(r.status));
+  ok(r.status === 200 && placed && placed.totalPaise === 129900 + 4800 + 3300 && placed.userId === buyerId, "client-supplied prices/userId are ignored: total is server-computed, owner is the session", placed ? String(placed.totalPaise) : `${r.status} ${(r.text || "").slice(0, 200)}`);
   r = await call("POST", "/api/razorpay/create-order", { raw: "x".repeat(70 * 1024), headers: { ...J, ...customer(buyerId) } });
   ok(r.status === 413, "create-order: 70KB body -> 413", String(r.status));
 
@@ -333,7 +345,7 @@ const J = { "content-type": "application/json" };
   ok(r.json?.online === false && r.json?.cod === true, "switch off => payments config says online:false (COD stays)", JSON.stringify(r.json));
   r = await call("POST", "/api/razorpay/create-order", { body: order({ paymentMethod: "razorpay" }), headers: customer(buyerId), ip: nextIp() });
   ok(r.status === 503 && r.json?.code === "PAYMENTS_NOT_CONFIGURED", "switch off => create-order (razorpay) answers 503 PAYMENTS_NOT_CONFIGURED", `${r.status} ${r.json?.code}`);
-  r = await call("POST", "/api/razorpay/create-order", { body: order({ paymentMethod: "cod", idempotencyKey: "smoke-cod-" + Date.now() }), headers: customer(buyerId), ip: nextIp() });
+  r = await call("POST", "/api/razorpay/create-order", { body: order({ paymentMethod: "cod", codToken: await mintCodToken(buyerId, "smoke.buyer@example.com", "9845067291"), idempotencyKey: "smoke-cod-" + Date.now() }), headers: customer(buyerId), ip: nextIp() });
   ok(r.status === 200, "switch off => Cash on Delivery still works", String(r.status));
   const hmac = (s, d) => crypto.createHmac("sha256", s).update(d).digest("hex");
   r = await call("POST", "/api/razorpay/verify", { body: { razorpay_order_id: "order_SmokePending1", razorpay_payment_id: "pay_Smoke1", razorpay_signature: hmac(SECRET, "order_SmokePending1|pay_Smoke1") }, ip: nextIp() });
@@ -473,9 +485,9 @@ const J = { "content-type": "application/json" };
   ok(r.status === 400, "shop-the-look: '/\\host' link trick is refused", String(r.status));
   r = await call("PUT", "/api/cms/shop-the-look", { body: { look: { ...look("/products/x"), evil: { $set: 1 } } }, headers: A() });
   ok(r.status === 400, "shop-the-look: operator key anywhere -> 400", String(r.status));
-  r = await call("PUT", "/api/cms/shop-the-look", { body: { look: { ...look("/products/x"), isAdmin: true, products: [{ ...look("/products/x").products[0], extra: "no" }] } }, headers: A() });
+  r = await call("PUT", "/api/cms/shop-the-look", { body: { look: { ...look("/products/smoke-hoodie"), isAdmin: true, products: [{ ...look("/products/smoke-hoodie").products[0], extra: "no" }] } }, headers: A() });
   const savedLook = await db.collection("shoplooks").findOne({});
-  ok(r.status === 200 && savedLook && savedLook.isAdmin === undefined && savedLook.products[0].extra === undefined, "shop-the-look: only whitelisted fields are stored", String(r.status));
+  ok(r.status === 200 && savedLook && savedLook.isAdmin === undefined && savedLook.products[0].extra === undefined, "shop-the-look: only whitelisted fields are stored", `${r.status} ${(r.text || "").slice(0, 200)}`);
 
   // ───────────────────────────────────────────────────────────────────────────────────────────
   section("Reviews: authorisation, sanitising, rate limit");
@@ -487,6 +499,7 @@ const J = { "content-type": "application/json" };
     ok(is4xx(r), `review rejects ${label}`, String(r.status));
   }
   const reviewer = new mongoose.Types.ObjectId().toString();
+  await ensureUser(reviewer, "smoke.reviewer@example.com");
   r = await rv({ slug: "smoke-hoodie", rating: 5, comment: "Great quality, loved it." }, reviewer, nextIp());
   ok(r.status === 403, "a customer who never bought the product cannot review it", String(r.status));
   await db.collection("orders").insertOne({ userId: reviewer, paymentMethod: "razorpay", paymentStatus: "pending", fulfillmentStatus: "processing", items: [{ productId: String(prodId), size: "M", quantity: 1 }], createdAt: new Date() });
@@ -501,6 +514,7 @@ const J = { "content-type": "application/json" };
   r = await call("POST", "/api/reviews", { body: { slug: "smoke-hoodie", rating: 5, comment: "Great quality, loved it." }, headers: { ...customer(buyerId), origin: "https://evil.example" } });
   ok(r.status === 403, "review POST with a foreign Origin is refused", String(r.status));
   const spammer = new mongoose.Types.ObjectId().toString();
+  await ensureUser(spammer, "smoke.spammer@example.com");
   let rl = 0;
   for (let i = 0; i < 9; i++) { r = await rv({ slug: "smoke-hoodie", rating: 5, comment: "Great quality, loved it." }, spammer, nextIp()); if (r.status === 429) rl++; }
   ok(rl >= 3, "review POST is limited to 5/min per user", `${rl} of 9 rejected`);

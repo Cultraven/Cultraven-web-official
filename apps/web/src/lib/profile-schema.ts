@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { DELETE_CONFIRM_PHRASE } from "./account-delete";
+import { personNameSchema } from "./person-name";
 import { PASSWORD_MAX, PASSWORD_MAX_BYTES, PASSWORD_MIN, PASSWORD_RE, PHONE_RE, normalizePhone, passwordBytes } from "./profile-rules";
 
 export { PHONE_RE };
@@ -23,8 +24,7 @@ const phone = z
   .transform(normalizePhone)
   .refine((v) => v === "" || PHONE_RE.test(v), "Enter a valid 10-digit mobile number");
 
-const personName = (label: string) =>
-  z.string({ required_error: `${label} is required` }).trim().min(1, `${label} is required`).max(50, `${label} must be 50 characters or fewer`);
+const personName = (label: string) => personNameSchema(label, 50);
 
 export const ProfileUpdateSchema = z
   .object({

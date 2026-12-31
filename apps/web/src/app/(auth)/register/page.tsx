@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { validateMobile } from "@/lib/address-validation";
+import { emailInput, mobileInput, personNameInput } from "@/lib/input-filters";
 
 function RegisterForm() {
   const router = useRouter();
@@ -17,8 +18,11 @@ function RegisterForm() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  // What can be typed or pasted: a letter never appears in the mobile box, a digit never in a name (the server checks everything again).
+  const FILTER: Record<string, (v: string) => string> = { phone: mobileInput, firstName: (v) => personNameInput(v, 50), lastName: (v) => personNameInput(v, 50), email: emailInput };
   const update = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    const next = FILTER[field] ? FILTER[field](e.target.value) : e.target.value;
+    setForm((prev) => ({ ...prev, [field]: next }));
     setFieldErrors((prev) => ({ ...prev, [field]: "" }));
     setError("");
   };
@@ -144,19 +148,19 @@ function RegisterForm() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.875rem" }}>
               <div>
                 <label htmlFor="reg-first" style={LABEL}>First Name</label>
-                <input id="reg-first" type="text" autoComplete="given-name" value={form.firstName} onChange={update("firstName")} disabled={loading} placeholder="Arjun" style={inp("firstName")} />
+                <input id="reg-first" type="text" autoComplete="given-name" maxLength={50} value={form.firstName} onChange={update("firstName")} disabled={loading} placeholder="Arjun" style={inp("firstName")} />
                 {fieldErrors.firstName && <p style={ERR}>{fieldErrors.firstName}</p>}
               </div>
               <div>
                 <label htmlFor="reg-last" style={LABEL}>Last Name</label>
-                <input id="reg-last" type="text" autoComplete="family-name" value={form.lastName} onChange={update("lastName")} disabled={loading} placeholder="Mehta" style={inp("lastName")} />
+                <input id="reg-last" type="text" autoComplete="family-name" maxLength={50} value={form.lastName} onChange={update("lastName")} disabled={loading} placeholder="Mehta" style={inp("lastName")} />
                 {fieldErrors.lastName && <p style={ERR}>{fieldErrors.lastName}</p>}
               </div>
             </div>
 
             <div>
               <label htmlFor="reg-email" style={LABEL}>Email Address</label>
-              <input id="reg-email" type="email" autoComplete="email" value={form.email} onChange={update("email")} disabled={loading} placeholder="you@example.com" style={inp("email")} />
+              <input id="reg-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} value={form.email} onChange={update("email")} disabled={loading} placeholder="you@example.com" style={inp("email")} />
               {fieldErrors.email && <p style={ERR}>{fieldErrors.email}</p>}
             </div>
 
@@ -164,7 +168,7 @@ function RegisterForm() {
               <label htmlFor="reg-phone" style={LABEL}>Mobile Number</label>
               <div style={{ display: "flex" }}>
                 <span aria-hidden="true" style={{ display: "flex", alignItems: "center", padding: "0 0.9rem", borderTop: `2px solid ${fieldErrors.phone ? "var(--color-crimson)" : "var(--color-navy)"}`, borderBottom: `2px solid ${fieldErrors.phone ? "var(--color-crimson)" : "var(--color-navy)"}`, borderLeft: `2px solid ${fieldErrors.phone ? "var(--color-crimson)" : "var(--color-navy)"}`, borderRight: "none", backgroundColor: "var(--color-bone)", fontFamily: "var(--font-sans)", fontWeight: 800, fontSize: "0.88rem", color: "var(--color-navy)" }}>+91</span>
-                <input id="reg-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={20} required aria-required="true" aria-invalid={fieldErrors.phone ? true : undefined} value={form.phone} onChange={update("phone")} disabled={loading} placeholder="98765 43210" style={{ ...inp("phone"), flex: 1, minWidth: 0, width: "auto" }} />
+                <input id="reg-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} pattern="[0-9]{10}" required aria-required="true" aria-invalid={fieldErrors.phone ? true : undefined} value={form.phone} onChange={update("phone")} onPaste={(e) => { const t = e.clipboardData.getData("text"); if (t) { e.preventDefault(); setForm((prev) => ({ ...prev, phone: mobileInput(t) })); setFieldErrors((prev) => ({ ...prev, phone: "" })); } }} disabled={loading} placeholder="98765 43210" style={{ ...inp("phone"), flex: 1, minWidth: 0, width: "auto" }} />
               </div>
               {fieldErrors.phone
                 ? <p style={ERR}>{fieldErrors.phone}</p>
@@ -175,7 +179,7 @@ function RegisterForm() {
             <div>
               <label htmlFor="reg-password" style={LABEL}>Password</label>
               <div style={{ position: "relative" }}>
-                <input id="reg-password" type={showPw ? "text" : "password"} autoComplete="new-password" value={form.password} onChange={update("password")} disabled={loading} placeholder="Min 8 characters" style={{ ...inp("password"), paddingRight: "3rem" }} />
+                <input id="reg-password" type={showPw ? "text" : "password"} autoComplete="new-password" maxLength={72} value={form.password} onChange={update("password")} disabled={loading} placeholder="Min 8 characters" style={{ ...inp("password"), paddingRight: "3rem" }} />
                 <button type="button" aria-label={showPw ? "Hide password" : "Show password"} onClick={() => setShowPw((p) => !p)} style={{ position: "absolute", right: "0", width: "44px", height: "44px", justifyContent: "center", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--color-gray)", padding: 0, display: "flex", alignItems: "center" }}>
                   {showPw
                     ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -191,7 +195,7 @@ function RegisterForm() {
 
             <div>
               <label htmlFor="reg-confirm" style={LABEL}>Confirm Password</label>
-              <input id="reg-confirm" type="password" autoComplete="new-password" value={form.confirmPassword} onChange={update("confirmPassword")} disabled={loading} placeholder="••••••••" style={inp("confirmPassword")} />
+              <input id="reg-confirm" type="password" autoComplete="new-password" maxLength={72} value={form.confirmPassword} onChange={update("confirmPassword")} disabled={loading} placeholder="••••••••" style={inp("confirmPassword")} />
               {fieldErrors.confirmPassword && <p style={ERR}>{fieldErrors.confirmPassword}</p>}
             </div>
 

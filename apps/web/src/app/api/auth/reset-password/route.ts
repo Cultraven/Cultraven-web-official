@@ -18,7 +18,8 @@ import { PasswordReset } from "@/lib/models/PasswordReset";
 import { isUserActive } from "@/lib/account-delete";
 import { hashPassword, PasswordPolicy } from "@/lib/password";
 import { afterResponse, consumeToken, inspectToken, loginPathFor, releaseToken, sendPasswordChangedEmail, TOKEN_SHAPE } from "@/lib/password-reset";
-import { clientIp, isSameOrigin, parseJsonBody, rateLimit, resetRateLimit, retryHeaders } from "@/lib/sanitize";
+import { clientIp, isSameOrigin, parseJsonBody, retryHeaders } from "@/lib/sanitize";
+import { dbRateLimit, dbRateLimitPeek, dbRecordHit, dbResetRateLimit } from "@/lib/db-rate-limit";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const ip = clientIp(req);
-  const limit = rateLimit(`reset-ip:${ip}`, 10, 15 * 60_000);
+  const limit = await dbRateLimit(`reset-ip:${ip}`, 10, 15 * 60_000);
   if (!limit.ok) return NextResponse.json({ error: "Too many attempts. Please try again shortly." }, { status: 429, headers: retryHeaders(limit) });
 
   const body = await parseJsonBody(req, 2 * 1024);
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
     }
 
     await PasswordReset.deleteMany({ userId: user._id, usedAt: null }); // any other pending links are now pointless
-    resetRateLimit(`login-fail:${String(user.email).toLowerCase()}`); // an account locked by failed attempts can sign in again
+    await dbResetRateLimit(`login-fail:${String(user.email).toLowerCase()}`); // an account locked by failed attempts can sign in again
     afterResponse(() => sendPasswordChangedEmail(String(user._id)));
 
     const res = NextResponse.json({ ok: true, loginPath: loginPathFor(user.role) }, { status: 200 });

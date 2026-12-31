@@ -109,7 +109,6 @@ dist
 .turbo
 .env
 .env.*
-!.env.example
 *.log
 .DS_Store
 .vercel
@@ -123,48 +122,6 @@ dist
 .git
 .env
 .env.*
-EOF
-
-w .env.example <<'EOF'
-# ---- Core ----
-NODE_ENV=development
-LOG_LEVEL=info
-CORS_ORIGINS=http://localhost:3000,http://localhost:3001,http://localhost:3002
-
-# ---- Frontend apps ----
-NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
-
-# ---- Database / cache ----
-MONGODB_URI=mongodb://localhost:27017
-REDIS_URL=redis://localhost:6379
-
-# ---- Auth ----
-JWT_ACCESS_SECRET=change-me
-JWT_REFRESH_SECRET=change-me-too
-
-# ---- Razorpay ----
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
-RAZORPAY_WEBHOOK_SECRET=
-
-# ---- Email (dev: Mailpit on 1025; prod: Gmail/Workspace SMTP or a transactional provider) ----
-SMTP_HOST=localhost
-SMTP_PORT=1025
-SMTP_USER=
-SMTP_PASS=
-MAIL_FROM="Your Brand <no-reply@yourdomain.com>"
-
-# ---- WhatsApp Business Cloud API (Meta) ----
-WHATSAPP_TOKEN=
-WHATSAPP_PHONE_NUMBER_ID=
-WHATSAPP_VERIFY_TOKEN=
-
-# ---- File storage (product images) ----
-STORAGE_PROVIDER=gcs
-STORAGE_BUCKET=
-
-# ---- Service URLs (override for production; defaults are localhost ports) ----
-# AUTH_SERVICE_URL=http://localhost:4001
 EOF
 
 w README.md <<'EOF'
@@ -182,7 +139,7 @@ Monorepo: 3 Next.js apps + API gateway + domain microservices + shared packages.
 
 ## Run locally
 ```bash
-cp .env.example .env
+# create .env with your own settings (never commit it)
 pnpm install
 pnpm infra:up      # MongoDB, Redis, Mailpit (http://localhost:8025)
 pnpm dev           # everything, or pnpm dev:web / dev:admin / dev:delivery
