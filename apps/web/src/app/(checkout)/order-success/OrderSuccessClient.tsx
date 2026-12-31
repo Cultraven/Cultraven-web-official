@@ -133,7 +133,7 @@ export default function OrderSuccessClient({ orderId, paymentId, isConfirmed, or
             <p className="os-h">Delivering to</p>
             <p className="os-addr">{summary.address.name}<br />{summary.address.line1}{summary.address.line2 ? `, ${summary.address.line2}` : ""}<br />{summary.address.city}, {summary.address.state} {summary.address.pincode}<br />Phone: {summary.address.phone}</p>
             <p className="os-h">Payment</p>
-            <p className="os-addr">{summary.paymentMethod === "cod" ? "Cash on Delivery" : summary.paymentStatus === "paid" ? "Paid online" : "Online payment (pending)"} · Est. delivery 3–5 business days</p>
+            <p className="os-addr">{summary.paymentMethod === "cod" ? "Cash on Delivery" : summary.paymentStatus === "paid" ? "Paid online" : "Online payment (pending)"} · Est. delivery {DELIVERY_ESTIMATE}</p>
           </div>
         ) : null}
 
