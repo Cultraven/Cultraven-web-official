@@ -245,14 +245,14 @@ describe("support contact settings", () => {
 
 describe("delivery window and India-time dates", () => {
   const when = fc.date({ min: new Date("2020-01-01"), max: new Date("2040-01-01"), noInvalidDate: true });
-  it("arrives 3–5 days later, never on a Sunday, and the window never runs backwards", () => {
+  it("arrives 5–8 business days later, never on a Sunday, and the window never runs backwards", () => {
     fc.assert(fc.property(when, (placed) => {
       const e = estimatedDelivery(placed)!;
       const day = 86_400_000;
-      expect(e.from.getTime() - placed.getTime()).toBeGreaterThanOrEqual(3 * day);
-      expect(e.from.getTime() - placed.getTime()).toBeLessThanOrEqual(4 * day + 1);
+      expect(e.from.getTime() - placed.getTime()).toBeGreaterThanOrEqual(5 * day);
+      expect(e.from.getTime() - placed.getTime()).toBeLessThanOrEqual(6 * day + 1);
       expect(e.to.getTime()).toBeGreaterThanOrEqual(e.from.getTime());
-      expect(e.to.getTime() - e.from.getTime()).toBeLessThanOrEqual(3 * day);
+      expect(e.to.getTime() - e.from.getTime()).toBeLessThanOrEqual(4 * day);
       expect(istDate(e.from)).not.toMatch(/^Sun/);
       expect(istDate(e.to)).not.toMatch(/^Sun/);
     }), RUNS);

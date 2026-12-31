@@ -263,13 +263,14 @@ export default function CheckoutPage() {
       setOtp({ stage: "sent", code: "", msg: "", to: String(d.to ?? "your email"), wait: 30 });
     } catch { setOtp((o) => ({ ...o, stage: o.to ? "sent" : "idle", msg: "No connection. Please check your internet and try again." })); }
   };
-  const confirmCode = async () => {
+  const confirmCode = async (typedCode?: string) => {
     if (!shipTo || otp.stage !== "sent") return;
     if (codToken.current) { await placeOrder(); return; } // already confirmed; an earlier attempt failed for another reason (stock, network...)
-    if (!/^\d{6}$/.test(otp.code)) { setOtp((o) => ({ ...o, msg: "Enter the 6-digit code from your email." })); return; }
+    const code = typedCode ?? otp.code; // typedCode: the 6th digit was just typed, so the state has not caught up yet
+    if (!/^\d{6}$/.test(code)) { setOtp((o) => ({ ...o, msg: "Enter the 6-digit code from your email." })); return; }
     setOtp((o) => ({ ...o, stage: "checking", msg: "" }));
     try {
-      const res = await fetch("/api/cod/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: shipTo.phone, code: otp.code }) });
+      const res = await fetch("/api/cod/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: shipTo.phone, code }) });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || typeof d.codToken !== "string") { setOtp((o) => ({ ...o, stage: "sent", code: "", msg: typeof d.error === "string" ? d.error + (typeof d.triesLeft === "number" ? ` ${d.triesLeft} tries left.` : "") : "Could not check the code. Please try again." })); return; }
       codToken.current = d.codToken;
@@ -471,11 +472,15 @@ export default function CheckoutPage() {
                 <div className="co-card" role="group" aria-label="Confirm Cash on Delivery">
                   <p style={{ margin: "0 0 0.5rem", fontWeight: 800 }}>Enter the 6-digit code we emailed to {otp.to}</p>
                   <input id="cod-otp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp.code} disabled={otp.stage === "checking" || placing}
-                    onChange={(e) => setOtp((o) => ({ ...o, code: e.target.value.replace(/\D/g, "").slice(0, 6), msg: "" }))}
+                    onChange={(e) => {
+                      const v = e.target.value.replace(/\D/g, "").slice(0, 6);
+                      setOtp((o) => ({ ...o, code: v, msg: "" }));
+                      if (v.length === 6 && otp.stage === "sent" && !placing) void confirmCode(v); // the 6th digit completes the code: confirm without another click
+                    }}
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void confirmCode(); } }}
                     placeholder="6-digit code" style={{ width: "100%", letterSpacing: "0.4em", fontSize: "1.3rem", textAlign: "center", marginBottom: "0.6rem" }} />
                   {otp.msg ? <p role="alert" className="co-error">{otp.msg}</p> : null}
-                  <button type="button" onClick={confirmCode} disabled={otp.stage === "checking" || placing || (otp.code.length !== 6 && !codToken.current)} className="cv-btn cv-btn-navy co-cta" id="checkout-confirm-cod-btn">
+                  <button type="button" onClick={() => void confirmCode()} disabled={otp.stage === "checking" || placing || (otp.code.length !== 6 && !codToken.current)} className="cv-btn cv-btn-navy co-cta" id="checkout-confirm-cod-btn">
                     {otp.stage === "checking" || placing ? "PLACING YOUR ORDER…" : `CONFIRM & PLACE ORDER · PAY ${fmt(t.total)} ON DELIVERY`}
                   </button>
                   <button type="button" className="co-link" onClick={askCode} disabled={otp.wait > 0 || otp.stage === "checking" || placing}>{otp.wait > 0 ? `Send a new code in ${otp.wait}s` : "Send a new code"}</button>

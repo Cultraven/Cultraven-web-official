@@ -5,6 +5,7 @@ import { settleCartAfterOrder } from "@/lib/after-purchase";
 import Confetti from "react-confetti";
 import "@/styles/orders.css";
 import { mailtoLink, supportConfig, whatsappLink } from "@/lib/support";
+import { DELIVERY_ESTIMATE } from "@/lib/shipping";
 import { trackMeta } from "@/lib/meta/pixel";
 import type { MetaCustomData } from "@/lib/meta/config";
 
@@ -95,7 +96,7 @@ export default function OrderSuccessClient({ orderId, paymentId, isConfirmed, or
                 {amountPaise > 0 && (
                   <div className="os-meta"><span>{summary?.paymentMethod === "cod" ? "To pay on delivery" : "Amount paid"}</span><b style={{ fontSize: "1.1rem" }}>{fmt(amountPaise)}</b></div>
                 )}
-                <div className="os-meta"><span>Est. delivery</span><b>3–5 business days</b></div>
+                <div className="os-meta"><span>Est. delivery</span><b>{DELIVERY_ESTIMATE}</b></div>
               </div>
             )}
           </>

@@ -2,6 +2,7 @@
 
 import { BUSINESS, businessAddress } from "@/lib/business";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { DELIVERY_ESTIMATE } from "@/lib/shipping";
 import { RETURN_WINDOW_DAYS, STATUS_LABEL, isOrderStatus, buildTimeline, type TimelineStep } from "@/lib/order-lifecycle";
 import { supportConfig, formatPhone, whatsappLink } from "@/lib/support";
 import { maskEmail } from "@/lib/mask-email";
@@ -49,7 +50,7 @@ export const istDateTime = (d: Date | string | number) => { const p = istParts(d
 /** "14 Oct, 3:42 pm" — the compact form used in the tracker */
 const istShort = (d: Date | string | number) => { const p = istParts(d); return p ? `${p.day} ${p.month}, ${p.hour}:${p.minute} ${p.dayPeriod.toLowerCase()}` : ""; };
 
-/** Delivery window: 3 to 5 days after the order, not counting Sundays. */
+/** Delivery window: 5 to 8 business days after the order (not counting Sundays), the same estimate the site and ShipMaxx's quotes give. An estimate, never a promise. */
 export function estimatedDelivery(placed: Date | string): { from: Date; to: Date } | null {
   const start = new Date(placed).getTime();
   if (Number.isNaN(start)) return null;
@@ -58,10 +59,10 @@ export function estimatedDelivery(placed: Date | string): { from: Date; to: Date
     while (left > 0) { t += 86_400_000; if (istParts(t)?.weekday !== "Sun") left--; }
     return new Date(t);
   };
-  return { from: after(3), to: after(5) };
+  return { from: after(5), to: after(8) };
 }
 const etaShort = (d: Date) => { const p = istParts(d)!; return `${p.weekday}, ${p.day} ${p.month}`; };
-const etaText = (placed: Date | string) => { const e = estimatedDelivery(placed); return e ? `${etaShort(e.from)} – ${etaShort(e.to)} (3–5 business days)` : "3–5 business days"; };
+const etaText = (placed: Date | string) => { const e = estimatedDelivery(placed); return e ? `${etaShort(e.from)} – ${etaShort(e.to)} (${DELIVERY_ESTIMATE})` : DELIVERY_ESTIMATE; };
 
 // ── Contact details as real, tidy links (mail apps would otherwise paint their own blue ones) ─────
 
@@ -356,7 +357,7 @@ export function orderStatusEmail(o: MailOrder, siteUrl: string, s: StatusEmailIn
   if (s.status === "refunded" && s.refundPaise) rows.push(["Refund amount", `<b>${inr(s.refundPaise)}</b>`]);
   if (s.courier) rows.push(["Courier", escapeHtml(s.courier)]);
   if (s.trackingNumber) rows.push(["Tracking no.", `<b>${escapeHtml(s.trackingNumber)}</b>`]);
-  if (eta && eta.to.getTime() > Date.now()) rows.push(["Arriving by", escapeHtml(etaShort(eta.to))]);
+  if (eta && eta.to.getTime() > Date.now()) rows.push(["Estimated delivery", `${escapeHtml(etaShort(eta.from))} – ${escapeHtml(etaShort(eta.to))}`]);
   const courierUrl = s.trackingUrl && /^https?:\/\//i.test(s.trackingUrl) ? s.trackingUrl : "";
   const body =
     (s.note ? callout(escapeHtml(s.note)) : "") +
