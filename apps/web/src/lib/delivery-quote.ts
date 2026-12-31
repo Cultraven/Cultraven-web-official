@@ -14,7 +14,7 @@
  */
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
 import { codFeeFor, shippingFeePaise, withMarkup, type ShipTo } from "@/lib/shipping";
-import { quoteDelivery, type QuoteResult } from "@/lib/shipmaxx/serviceability";
+import { quoteDelivery, weightKgFor, type QuoteResult } from "@/lib/shipmaxx/serviceability";
 
 export type FeeSource = "rate-card" | "shipmaxx";
 export const feeSource = (env: NodeJS.ProcessEnv = process.env): FeeSource => (env.SHIPPING_FEE_SOURCE === "rate-card" ? "rate-card" : "shipmaxx");
@@ -58,7 +58,8 @@ export async function resolveDelivery(input: ResolveInput, deps: ResolveDeps = {
   const source = (deps.source ?? feeSource)();
   const goodsPaise = Math.max(0, input.subtotalPaise - input.discountPaise);
   const free = input.subtotalPaise <= 0 || input.subtotalPaise >= FREE_SHIPPING_THRESHOLD;
-  const rateCardPaise = shippingFeePaise({ subtotalPaise: input.subtotalPaise, quantity: input.pieces, to: input.to });
+  // The fallback rate card is billed by the same billable weight ShipMaxx will use (real weight or volume, whichever is more).
+  const rateCardPaise = shippingFeePaise({ subtotalPaise: input.subtotalPaise, quantity: input.pieces, to: input.to, weightKg: weightKgFor(input.pieces) });
 
   // Fee quote: always asked as prepaid (the COD fee is handled separately below, as before).
   const prepaid = await quote({ pincode: input.to.pincode, pieces: input.pieces, paymentType: "prepaid", valuePaise: goodsPaise });

@@ -8,7 +8,7 @@
  *   unavailable      ShipMaxx is not set up / not reachable / answered something odd -> the caller decides the fallback
  */
 import { z } from "zod";
-import { ITEM_WEIGHT_KG } from "@/lib/shipping";
+import { billableWeightKg, readBoxSize, type BoxSize } from "./weight";
 import { getSourcePincode, isShipmaxxConfigured } from "./config";
 import { ShipmaxxError, maskPii } from "./errors";
 import { shipmaxx } from "./index";
@@ -41,7 +41,8 @@ const Carrier = z.object({
 });
 const Carriers = z.array(Carrier);
 
-export const weightKgFor = (pieces: number) => Math.round(Math.max(1, Math.floor(pieces)) * ITEM_WEIGHT_KG * 1000) / 1000;
+/** The weight we ask ShipMaxx to price: the BILLABLE weight (real weight or volume, whichever is more), exactly what the courier will charge for. */
+export const weightKgFor = (pieces: number, box: BoxSize | null = readBoxSize()) => billableWeightKg(pieces, box);
 
 /**
  * Picks the CHEAPEST serviceable carrier that has a usable price (on a tie, the first in ShipMaxx's own order).
