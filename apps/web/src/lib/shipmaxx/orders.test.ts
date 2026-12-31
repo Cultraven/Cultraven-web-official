@@ -51,10 +51,10 @@ describe("buildCreatePayload (fields from the docs only)", () => {
     const sum = p.products.reduce((n, i) => n + i.price * i.quantity, 0) + p.other_charges + p.shipping_charges - p.total_discount;
     expect(Math.round(sum * 100)).toBe(base.totalPaise);
   });
-  it("COD: delivery and COD fee travel as shipping_charges and other_charges, and add up too", () => {
+  it("COD: delivery and COD fee travel together as shipping_charges (other_charges stays 0), so ShipMaxx's total equals ours", () => {
     const o: SourceOrder = { ...base, paymentMethod: "cod", shippingPaise: 3900, codFeePaise: 3300, totalPaise: base.totalPaise + 3900 + 3300 };
     const c = buildCreatePayload(o, ids, pkg);
-    expect(c).toMatchObject({ payment_method: "cod", shipping_charges: 39, other_charges: 33 });
+    expect(c).toMatchObject({ payment_method: "cod", shipping_charges: 72, other_charges: 0 }); // 39 delivery + 33 COD fee
     const sum = c.products.reduce((n, i) => n + i.price * i.quantity, 0) + c.other_charges + c.shipping_charges - c.total_discount;
     expect(Math.round(sum * 100)).toBe(o.totalPaise);
   });

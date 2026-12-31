@@ -64,7 +64,7 @@ describe("who is sent", () => {
   it("a COD order confirmed by the emailed code goes as 'cod'", async () => {
     const m = mk(row({ paymentMethod: "cod", paymentStatus: "pending", codVerifiedAt: NOW, codFeePaise: 3300, totalPaise: 97100 }), { fetchOrder: (async () => ok({ paymentMethod: "cod", totalPrice: 971 })) as any });
     expect((await syncShipmaxxOrder(ID, {}, m.deps)).result).toBe("created");
-    expect(m.create.mock.calls[0][0]).toMatchObject({ payment_method: "cod", other_charges: 33 });
+    expect(m.create.mock.calls[0][0]).toMatchObject({ payment_method: "cod", other_charges: 0 }); // the COD fee is inside shipping_charges
   });
 
   it.each([

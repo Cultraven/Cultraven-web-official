@@ -72,9 +72,12 @@ export function buildCreatePayload(o: SourceOrder, ids: { pickupAddressId: numbe
       width: pkg.widthCm,
       height: Math.round(Math.max(1, pkg.heightCmPerPiece * pieces) * 100) / 100,
     },
-    other_charges: rupees(o.codFeePaise ?? 0),
+    // ShipMaxx's order total, and so the cash a courier collects on a COD order, is products + shipping_charges - discount.
+    // "other_charges" is NOT added to it (proved on the first live COD order, 2026-12-31: ShipMaxx showed Rs 1,332 for our Rs 1,371).
+    // So the COD fee travels inside shipping_charges, and other_charges stays 0.
+    other_charges: 0,
     total_discount: rupees(o.discountPaise ?? 0),
-    shipping_charges: rupees(o.shippingPaise ?? 0),
+    shipping_charges: rupees((o.shippingPaise ?? 0) + (o.codFeePaise ?? 0)),
   };
 }
 
