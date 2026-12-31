@@ -46,3 +46,22 @@ describe("admin order page: ShipMaxx buttons for each state", () => {
     });
   }
 });
+
+describe("admin order page: cancelling and ShipMaxx stay in step", () => {
+  const show = async (o: Record<string, unknown>) => {
+    (fetch as any).mockResolvedValue({ ok: true, status: 200, json: async () => ({ order: o }) });
+    render(<ToastProvider><ConfirmProvider><OrderDetailsClient id="6b3562142487ce7bac4bcc0a" /></ConfirmProvider></ToastProvider>);
+    await waitFor(() => expect(screen.getAllByText("ShipMaxx").length).toBeGreaterThan(0));
+  };
+  it("a cancelled order whose ShipMaxx order is still open (no shipping number) tells the admin to cancel it in ShipMaxx too", async () => {
+    await show(order({ fulfillmentStatus: "cancelled", shipmaxx: { ...created, orderId: 705512 } }));
+    expect(screen.getByText(/ShipMaxx order #705512 is still open there/)).toBeTruthy();
+  });
+  it("no such notice when the order is not cancelled, or a shipping number existed (ShipMaxx cancels its own order then)", async () => {
+    await show(order({ shipmaxx: created }));
+    expect(screen.queryByText(/is still open there/)).toBeNull();
+    cleanup();
+    await show(order({ fulfillmentStatus: "cancelled", shipmaxx: { ...created, ...awb, awbState: "cancelled" } }));
+    expect(screen.queryByText(/is still open there/)).toBeNull();
+  });
+});

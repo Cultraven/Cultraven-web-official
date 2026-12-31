@@ -3,7 +3,7 @@
  * request from OUR order and compare ShipMaxx's copy with ours. Pure parts are tested without any network.
  */
 import { z } from "zod";
-import { ITEM_WEIGHT_KG } from "@/lib/shipping";
+import { deadWeightKg, parcelHeightCm } from "./weight";
 import { getChannelId, getPickupAddressId } from "./config";
 import { ShipmaxxError } from "./errors";
 import { shipmaxx } from "./index";
@@ -67,10 +67,10 @@ export function buildCreatePayload(o: SourceOrder, ids: { pickupAddressId: numbe
       quantity: i.quantity,
     })),
     package: {
-      weight: Math.round(pieces * ITEM_WEIGHT_KG * 1000) / 1000,
+      weight: deadWeightKg(pieces),
       length: pkg.lengthCm,
       width: pkg.widthCm,
-      height: Math.round(Math.max(1, pkg.heightCmPerPiece * pieces) * 100) / 100,
+      height: parcelHeightCm(pieces, pkg),
     },
     // ShipMaxx's order total, and so the cash a courier collects on a COD order, is products + shipping_charges - discount.
     // "other_charges" is NOT added to it (proved on the first live COD order, 2026-12-31: ShipMaxx showed Rs 1,332 for our Rs 1,371).

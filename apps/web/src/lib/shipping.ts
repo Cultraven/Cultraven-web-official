@@ -55,21 +55,22 @@ export function shippingZone(to: ShipTo): ShippingZone {
 }
 
 /** Number of 0.5 kg billing slabs for this many pieces. */
-export const slabsFor = (quantity: number): number => Math.max(1, Math.ceil((Math.max(1, Math.floor(quantity)) * ITEM_WEIGHT_KG) / SLAB_KG - 1e-9));
+/** `weightKg`: the BILLABLE weight (lib/shipmaxx/weight.ts). Without it the real weight of `quantity` pieces is used. */
+export const slabsFor = (quantity: number, weightKg?: number): number => Math.max(1, Math.ceil(((weightKg ?? Math.max(1, Math.floor(quantity)) * ITEM_WEIGHT_KG)) / SLAB_KG - 1e-9));
 
 /** courier cost in paise -> what the customer pays: +10%, rounded up to a whole rupee. */
 export const withMarkup = (paise: number) => Math.ceil((paise * (100 + MARKUP_PERCENT)) / 10000) * 100;
 
 /** Delivery fee in paise for this zone and parcel size (ignores the free-delivery rule). */
-export function zoneFeePaise(zone: ShippingZone, quantity = 1): number {
+export function zoneFeePaise(zone: ShippingZone, quantity = 1, weightKg?: number): number {
   const [first, more] = COURIER_RATES[zone];
-  return withMarkup(first + more * (slabsFor(quantity) - 1));
+  return withMarkup(first + more * (slabsFor(quantity, weightKg) - 1));
 }
 
 /** What the customer is charged for delivery: nothing from the free-delivery line up, otherwise by place and parcel size. */
-export function shippingFeePaise(input: { subtotalPaise: number; quantity: number; to: ShipTo }): number {
+export function shippingFeePaise(input: { subtotalPaise: number; quantity: number; to: ShipTo; weightKg?: number }): number {
   if (input.subtotalPaise <= 0 || input.subtotalPaise >= FREE_SHIPPING_THRESHOLD) return 0;
-  return zoneFeePaise(shippingZone(input.to), input.quantity);
+  return zoneFeePaise(shippingZone(input.to), input.quantity, input.weightKg);
 }
 
 /** COD fee in paise. `payablePaise` = what the customer would pay before this fee (goods - coupon + delivery). */

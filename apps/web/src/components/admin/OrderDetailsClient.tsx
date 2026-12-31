@@ -415,6 +415,9 @@ export default function OrderDetailsClient({ id }: { id: string }) {
                   <p style={{ margin: "0 0 6px" }}><b>{SM_STATE[state] ?? state}</b>{sm?.orderId ? ` · ShipMaxx order #${sm.orderId}` : ""}{sm?.verifiedAt ? " · checked: matches" : sm?.orderId ? " · not checked yet" : ""}</p>
                   {sm?.orderNumber ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Order number sent: {sm.orderNumber}</p> : null}
                   {sm?.note ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>{sm.note}</p> : null}
+                  {order.fulfillmentStatus === "cancelled" && sm?.orderId && !sm.awb ? (
+                    <div style={{ margin: "6px 0 10px" }}><Alert>This order is cancelled here, but ShipMaxx order #{sm.orderId} is still open there (ShipMaxx has no way for us to cancel an order that has no shipping number). Open ShipMaxx → Orders and cancel or delete it, so nobody ships it by mistake.</Alert></div>
+                  ) : null}
                   {order.paymentMethod === "cod" ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>{order.codVerifiedAt ? `COD confirmed with the emailed code on ${fmt(order.codVerifiedAt)}` : "COD was not confirmed with a code (an order from before this check existed)."}</p> : null}
                   {q ? <p className="adm-hint" style={{ margin: "0 0 6px" }}>Delivery charged ₹{((q.chargedPaise ?? 0) / 100).toLocaleString("en-IN")} ({q.charged === "shipmaxx" ? "ShipMaxx rate" : "rate card"}){q.shipmaxxRatePaise ? ` · ShipMaxx quoted ₹${(q.shipmaxxRatePaise / 100).toLocaleString("en-IN")}${q.courierName ? ` (${q.courierName})` : ""}` : q.fallbackReason ? " · ShipMaxx was not asked/available" : ""}</p> : null}
                   {sm?.awb ? <p style={{ margin: "8px 0 6px" }}><b>Shipping number:</b> {sm.awb}{sm.awbCourier ? ` · ${sm.awbCourier}` : ""}</p> : null}
