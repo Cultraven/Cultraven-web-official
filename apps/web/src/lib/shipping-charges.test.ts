@@ -39,10 +39,13 @@ describe("the checkout screen shows what the server will charge", () => {
     expect(page).toMatch(/codFeePaise/);
     expect(page).toMatch(/Math\.max\(sq\.codFeePaise, localCodFee\)/);
   });
+  it("confirms the COD code by itself when the 6th digit is typed or pasted", () => {
+    expect(read("src/app/(checkout)/checkout/page.tsx")).toMatch(/v\.length === 6 && otp\.stage === "sent" && !placing\) void confirmCode\(v\)/);
+  });
 });
 
 describe("no text still quotes the old charges", () => {
-  const stale = [/₹\s?99(?!\d)/, /₹\s?49(?!\d)\s*(COD|cod)/]; // old charges (the free-delivery line is ₹1,999 now, so that figure is no longer 'stale')
+  const stale = [/₹\s?99(?!\d)/, /₹\s?49(?!\d)\s*(COD|cod)/, /3[–-]5 business days/i]; // 3-5 days was the old delivery time: the site, the emails and the order screens all say DELIVERY_ESTIMATE (5-8 business days) now; // old charges (the free-delivery line is ₹1,999 now, so that figure is no longer 'stale')
   const files = [...walk(path.join(web, "src")).filter((f) => /\.(tsx?|json)$/.test(f) && !/\.test\./.test(f)), path.join(web, "scripts/seed-cms.mjs")];
   it.each(files.map((f) => [path.relative(web, f).replace(/\\/g, "/"), f]))("%s", (_rel, f) => {
     const text = fs.readFileSync(f as string, "utf8");

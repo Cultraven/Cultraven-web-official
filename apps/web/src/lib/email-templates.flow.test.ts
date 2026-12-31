@@ -25,10 +25,10 @@ describe("dates are shown in India time", () => {
     expect(istDateTime(new Date("2026-10-14T18:45:00Z"))).toBe("Thu, 15 Oct 2026, 12:15 am IST"); // past midnight in India
     expect(istDate("not a date")).toBe("");
   });
-  it("delivery window is 3–5 days after the order, skipping Sundays", () => {
+  it("delivery window is 5–8 business days after the order, skipping Sundays (the same estimate as the site)", () => {
     const e = estimatedDelivery(placed)!;
-    expect(istDate(e.from)).toBe("Tue, 13 Oct 2026"); // Sat(1) · Sun skipped · Mon(2) · Tue(3)
-    expect(istDate(e.to)).toBe("Thu, 15 Oct 2026");
+    expect(istDate(e.from)).toBe("Thu, 15 Oct 2026"); // Sat(1) · Sun skipped · Mon(2) · Tue(3) · Wed(4) · Thu(5)
+    expect(istDate(e.to)).toBe("Mon, 19 Oct 2026"); // Fri(6) · Sat(7) · Sun skipped · Mon(8)
     expect(estimatedDelivery("garbage")).toBeNull();
   });
 });
@@ -105,10 +105,10 @@ describe("order details", () => {
   it("shows order number, placed date, payment and the delivery window as labelled rows", () => {
     const c = customerOrderEmail(order, SITE);
     expect(c.html).toContain("Fri, 9 Oct 2026");
-    expect(c.html).toContain("Tue, 13 Oct – Thu, 15 Oct (3–5 business days)");
+    expect(c.html).toContain("Thu, 15 Oct – Mon, 19 Oct (5–8 business days)");
     expect(c.html).toContain("Cash on Delivery");
     expect(c.html).toContain("Inclusive of all applicable taxes");
-    expect(c.text).toContain("Estimated delivery: Tue, 13 Oct – Thu, 15 Oct (3–5 business days)");
+    expect(c.text).toContain("Estimated delivery: Thu, 15 Oct – Mon, 19 Oct (5–8 business days)");
   });
 });
 

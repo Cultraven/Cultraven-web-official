@@ -7,6 +7,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { settleCartAfterOrder } from "@/lib/after-purchase";
+import { DELIVERY_ESTIMATE } from "@/lib/shipping";
 import Confetti from "react-confetti";
 import { whatsappLink } from "@/lib/support";
 
@@ -79,7 +80,7 @@ function OrderSuccessContent({ orderId }: OrderSuccessClientProps) {
           )}
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--color-gray)" }}>Est. Delivery</span>
-            <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-navy)" }}>3–5 Business Days</span>
+            <span style={{ fontFamily: "var(--font-sans)", fontSize: "0.85rem", fontWeight: 600, color: "var(--color-navy)" }}>{DELIVERY_ESTIMATE}</span>
           </div>
         </div>
 
