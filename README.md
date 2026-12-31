@@ -12,7 +12,7 @@ Monorepo: 3 Next.js apps + API gateway + domain microservices + shared packages.
 
 ## Run locally
 ```bash
-cp .env.example .env
+# create apps/web/.env with your settings (ask the project owner for the values; never commit it)
 pnpm install
 pnpm infra:up      # MongoDB, Redis, Mailpit (http://localhost:8025)
 pnpm dev           # everything, or pnpm dev:web / dev:admin / dev:delivery

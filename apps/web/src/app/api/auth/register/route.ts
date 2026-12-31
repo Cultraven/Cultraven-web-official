@@ -18,9 +18,11 @@ import bcrypt from "bcryptjs";
 import { connectToDatabase } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_MAX_AGE_S, createCustomerSessionToken, sessionCookieOptions } from "@/lib/session-token";
-import { clientIp, isSameOrigin, parseJsonBody, rateLimit, retryHeaders, stripControlChars, stripTags } from "@/lib/sanitize";
+import { clientIp, isSameOrigin, parseJsonBody, retryHeaders, stripControlChars, stripTags } from "@/lib/sanitize";
+import { dbRateLimit, dbRateLimitPeek, dbRecordHit, dbResetRateLimit } from "@/lib/db-rate-limit";
 import { MobileField } from "@/lib/address-schema";
 import { PasswordPolicy } from "@/lib/password";
+import { personNameSchema } from "@/lib/person-name";
 import { afterResponse } from "@/lib/password-reset";
 import { sendMail } from "@/lib/mailer";
 import { welcomeEmail } from "@/lib/email-templates";
@@ -29,8 +31,7 @@ import { siteUrl } from "@/lib/site-url";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
 
-const cleanName = (max: number, label: string) =>
-  z.string().max(max * 2).transform((v) => stripTags(stripControlChars(v)).trim()).pipe(z.string().min(1, `${label} required`).max(max));
+const cleanName = (max: number, label: string) => personNameSchema(label, max);
 
 const RegisterSchema = z.object({
   firstName: cleanName(50, "First name"),
@@ -45,8 +46,8 @@ export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const ip = clientIp(req);
-  const burst = rateLimit(`register-ip-1m:${ip}`, 3, 60_000);
-  const sustained = burst.ok ? rateLimit(`register-ip-15m:${ip}`, 5, 15 * 60_000) : burst;
+  const burst = await dbRateLimit(`register-ip-1m:${ip}`, 3, 60_000);
+  const sustained = burst.ok ? await dbRateLimit(`register-ip-15m:${ip}`, 5, 15 * 60_000) : burst;
   if (!burst.ok || !sustained.ok) {
     return NextResponse.json({ error: "Too many registrations. Try again later." }, { status: 429, headers: retryHeaders(!burst.ok ? burst : sustained) });
   }

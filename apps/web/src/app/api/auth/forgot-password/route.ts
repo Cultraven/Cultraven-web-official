@@ -9,7 +9,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { clientIp, isSameOrigin, parseJsonBody, rateLimit } from "@/lib/sanitize";
+import { clientIp, isSameOrigin, parseJsonBody } from "@/lib/sanitize";
+import { dbRateLimit, dbRateLimitPeek, dbRecordHit, dbResetRateLimit } from "@/lib/db-rate-limit";
 import { afterResponse, sendResetEmailFor } from "@/lib/password-reset";
 
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
 
   const ip = clientIp(req);
   // Rate-limited requests still answer 200: the response must not depend on anything an attacker can probe.
-  const ipOk = rateLimit(`forgot-ip:${ip}`, 3, HOUR).ok;
+  const ipOk = (await dbRateLimit(`forgot-ip:${ip}`, 3, HOUR)).ok;
 
   const body = await parseJsonBody(req, 2 * 1024);
   if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.status });
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (!result.success) return NextResponse.json({ ok: true }, { status: 200 });
 
   const { email } = result.data;
-  const emailOk = rateLimit(`forgot-email:${email}`, 3, HOUR).ok;
+  const emailOk = (await dbRateLimit(`forgot-email:${email}`, 3, HOUR)).ok;
   if (!ipOk || !emailOk) return NextResponse.json({ ok: true }, { status: 200 });
 
   afterResponse(() => sendResetEmailFor(email, ip));

@@ -20,7 +20,8 @@ import { connectToDatabase } from "@/lib/db";
 import { User } from "@/lib/models/User";
 import { isUserActive } from "@/lib/account-delete";
 import { CUSTOMER_SESSION_COOKIE, CUSTOMER_SESSION_MAX_AGE_S, createCustomerSessionToken, sessionCookieOptions } from "@/lib/session-token";
-import { clientIp, isSameOrigin, parseJsonBody, rateLimit, rateLimitPeek, recordHit, resetRateLimit, retryHeaders } from "@/lib/sanitize";
+import { clientIp, isSameOrigin, parseJsonBody, retryHeaders } from "@/lib/sanitize";
+import { dbRateLimit, dbRateLimitPeek, dbRecordHit, dbResetRateLimit } from "@/lib/db-rate-limit";
 
 const BodySchema = z.object({
   email: z.string().trim().max(254).email().toLowerCase(),
@@ -40,8 +41,8 @@ export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const ip = clientIp(req);
-  const burst = rateLimit(`login-ip-1m:${ip}`, 10, 60_000);
-  const sustained = burst.ok ? rateLimit(`login-ip-15m:${ip}`, 50, FAIL_WINDOW_MS) : burst;
+  const burst = await dbRateLimit(`login-ip-1m:${ip}`, 10, 60_000);
+  const sustained = burst.ok ? await dbRateLimit(`login-ip-15m:${ip}`, 50, FAIL_WINDOW_MS) : burst;
   if (!burst.ok || !sustained.ok) {
     const r = !burst.ok ? burst : sustained;
     return NextResponse.json({ error: "Too many login attempts. Please try again shortly." }, { status: 429, headers: retryHeaders(r) });
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
 
   // Lock an email after repeated failures (applies to any string, so it reveals nothing about which accounts exist).
   const failKey = `login-fail:${email}`;
-  const locked = rateLimitPeek(failKey, MAX_FAILS_PER_EMAIL, FAIL_WINDOW_MS);
+  const locked = await dbRateLimitPeek(failKey, MAX_FAILS_PER_EMAIL, FAIL_WINDOW_MS);
   if (!locked.ok) {
     return NextResponse.json({ error: "Too many failed attempts. Please try again later or reset your password." }, { status: 429, headers: retryHeaders(locked) });
   }
@@ -76,11 +77,11 @@ export async function POST(req: NextRequest) {
     try { isValid = await bcrypt.compare(password, hashToCompare); } catch { isValid = false; }
 
     if (!user || !active || !isValid) {
-      recordHit(failKey, FAIL_WINDOW_MS);
+      await dbRecordHit(failKey, FAIL_WINDOW_MS);
       return NextResponse.json({ error: GENERIC_FAIL }, { status: 401 });
     }
 
-    resetRateLimit(failKey);
+    await dbResetRateLimit(failKey);
     const token = createCustomerSessionToken(user._id.toString(), user.email, user.role || "customer");
 
     const response = NextResponse.json({ ok: true, email: user.email, firstName: user.firstName }, { status: 200 });

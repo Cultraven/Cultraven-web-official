@@ -6,6 +6,7 @@
 
 import { NextRequest, NextResponse, after } from "next/server";
 import { z } from "zod";
+import { personNameSchema } from "@/lib/person-name";
 import { connectToDatabase } from "@/lib/db";
 import { SupportMessage, supportRef } from "@/lib/models/SupportMessage";
 import { currentCustomer } from "@/lib/customer-auth";
@@ -20,7 +21,7 @@ const oneLine = (max: number, min: number, tooShort: string, tooLong: string) =>
   z.string().max(max * 2, tooLong).transform((v) => stripControlChars(v)).pipe(z.string().min(min, tooShort).max(max, tooLong));
 
 const ContactSchema = z.object({
-  name: oneLine(100, 2, "Name too short", "Name too long"),
+  name: personNameSchema("Name", 100, 2),
   email: z.string().trim().max(254).email("Invalid email").toLowerCase(),
   phone: z
     .string()

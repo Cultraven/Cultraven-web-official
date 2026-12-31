@@ -3,7 +3,7 @@
  *
  * Credentials come from, in order:
  *   1. Admin -> Settings -> Payments (MongoDB `settings` document "razorpay"; secrets AES-GCM encrypted via secret-box),
- *   2. the RAZORPAY_* environment variables (placeholders from .env.example count as "not set").
+ *   2. the RAZORPAY_* environment variables (obvious placeholder values count as "not set").
  * The admin "Enable online payments" switch is a kill switch: when it is OFF, online payment is unavailable for NEW
  * orders even if environment keys exist. Verifying / reconciling payments that were already started keeps working
  * (it uses `ignoreSwitch`), so flipping the switch never strands a customer who is mid-payment.

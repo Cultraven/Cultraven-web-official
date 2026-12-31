@@ -8,6 +8,7 @@ import { sendMail, getSmtpSettings } from "@/lib/mailer";
 import { deliveryKYCSubmittedEmail } from "@/lib/email-templates";
 import { siteUrl as publicSiteUrl } from "@/lib/site-url";
 import { z } from "zod";
+import { MobileField, PincodeField } from "@/lib/address-schema";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30; // email is sent after the response: leave room for a slow mail server
@@ -36,11 +37,11 @@ function validateImage(val: unknown, field: string): string | null {
 }
 
 const Schema = z.object({
-  phone: z.string().regex(/^\d{10}$/, "Phone must be 10 digits"),
+  phone: MobileField,
   address: z.string().trim().min(5).max(200),
   city: z.string().trim().min(2).max(60),
   state: z.string().trim().min(2).max(60),
-  pincode: z.string().regex(/^\d{6}$/, "Pincode must be 6 digits"),
+  pincode: PincodeField,
   aadhaarNumber: z.string().regex(/^\d{12}$/, "Aadhaar must be 12 digits"),
   panNumber: z.string().regex(/^[A-Z]{5}\d{4}[A-Z]$/, "Invalid PAN (e.g. ABCDE1234F)"),
   selfieDataUrl: z.string().optional(),

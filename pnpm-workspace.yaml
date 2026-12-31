@@ -4,3 +4,10 @@ packages:
   - "packages/*"
 allowBuilds:
   esbuild: true
+# Security patch levels forced for packages we only get indirectly (checked with `pnpm audit --prod`).
+overrides:
+  axios: ^1.23.0
+  follow-redirects: ^1.16.3
+  source-map-js: ^1.3.0
+  "postcss@8.4.31": ^8.5.35
+  "mongoose>mongodb": ~6.22.0

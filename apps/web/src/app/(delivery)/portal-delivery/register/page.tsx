@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import "@/components/admin/admin.css";
 import { Button, Field } from "@/components/admin/ui";
+import { digitsInput, mobileInput } from "@/lib/input-filters";
 
 const PAN_RE = /^[A-Z]{5}\d{4}[A-Z]$/;
 
@@ -182,7 +183,7 @@ export default function DeliveryRegisterPage() {
               <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--a-muted)", marginBottom: 12 }}>Contact & Address</div>
               <div style={{ display: "grid", gap: 14 }}>
                 <Field label="Mobile number" required>
-                  <input className="adm-input" value={form.phone} onChange={set("phone")} required pattern="\d{10}" placeholder="10-digit number" inputMode="tel" maxLength={10} />
+                  <input className="adm-input" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: mobileInput(e.target.value) }))} required pattern="\d{10}" placeholder="10-digit number" inputMode="tel" maxLength={10} />
                 </Field>
                 <Field label="Full address" required>
                   <input className="adm-input" value={form.address} onChange={set("address")} required placeholder="House / building, street" />
@@ -195,7 +196,7 @@ export default function DeliveryRegisterPage() {
                     <input className="adm-input" value={form.state} onChange={set("state")} required placeholder="Maharashtra" />
                   </Field>
                   <Field label="Pincode" required>
-                    <input className="adm-input" value={form.pincode} onChange={set("pincode")} required pattern="\d{6}" placeholder="400001" inputMode="numeric" maxLength={6} />
+                    <input className="adm-input" value={form.pincode} onChange={(e) => setForm((f) => ({ ...f, pincode: digitsInput(e.target.value, 6) }))} required pattern="\d{6}" placeholder="400001" inputMode="numeric" maxLength={6} />
                   </Field>
                 </div>
               </div>

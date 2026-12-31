@@ -52,7 +52,7 @@ Keep these in server config, not in frontend code. **The suggested values are st
 - [ ] ShipMaxx email, password and token exist only on the server, in environment variables or a secret manager.
 - [ ] The browser never calls ShipMaxx. It calls our backend, and our backend calls ShipMaxx.
 - [ ] No secret is in frontend code, Git history, logs, error messages or public env variables (such as `NEXT_PUBLIC_*` or `VITE_*`).
-- [ ] `.env` is in `.gitignore`. `.env.example` has names only, no real values.
+- [ ] `.env` is in `.gitignore`. No real values, tokens or passwords are stored in the repository (no example env file is kept).
 - [ ] The base URL is fixed in server config, uses HTTPS, and never comes from user input.
 - [ ] TLS certificate checking is never turned off.
 - [ ] One token is cached and shared by all server processes. Log in again shortly before 24 hours.

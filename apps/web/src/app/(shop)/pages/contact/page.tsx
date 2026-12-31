@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CONTACT_SUBJECTS, cleanOrderNumber, formatPhone, matchSubject, supportConfig, telLink, whatsappLink } from "@/lib/support";
 import { useAccountSession } from "@/components/account/useAccountSession";
+import { personNameInput } from "@/lib/input-filters";
 import { useInstagramUrl } from "@/components/common/SocialLinksContext";
 import { profileName } from "@/lib/cms/social";
 
@@ -215,8 +216,13 @@ export default function ContactPage() {
                     id="contact-name"
                     type="text"
                     required
+                    maxLength={100}
+                    autoComplete="name"
                     value={form.name}
-                    onChange={update("name")}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, name: personNameInput(e.target.value, 100) }));
+                      setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
                     placeholder="Your full name"
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? "contact-name-error" : undefined}
