@@ -143,7 +143,7 @@ export default function CheckoutPage() {
   useEffect(() => { if (step === 2 && !shipTo) setStep(1); }, [step, shipTo]);
 
   // ── Delivery check from the server: can we deliver here, COD there, what delivery costs (display only; the order route decides) ──
-  type ServerQuote = { ok: true; shippingPaise: number; codAvailable: boolean; etaDays: number | null } | { ok: false; error: string };
+  type ServerQuote = { ok: true; shippingPaise: number; codFeePaise: number | null; codAvailable: boolean; etaDays: number | null } | { ok: false; error: string };
   const [serverQuote, setServerQuote] = useState<{ key: string; q: ServerQuote } | null>(null);
   const quoteKey = shipTo && items.length ? JSON.stringify([shipTo.pincode, shipTo.city, shipTo.state, method, couponCode ?? "", items.map((i) => [i.slug, i.size, i.quantity])]) : "";
   useEffect(() => {
@@ -157,7 +157,7 @@ export default function CheckoutPage() {
         });
         const d = await res.json().catch(() => null);
         if (stale || !res.ok || !d) return; // keep the local estimate; the server still checks at order time
-        setServerQuote({ key: quoteKey, q: d.ok ? { ok: true, shippingPaise: Number(d.shippingPaise), codAvailable: d.codAvailable !== false, etaDays: typeof d.etaDays === "number" ? d.etaDays : null } : { ok: false, error: String(d.error || "We can't deliver to this pincode.") } });
+        setServerQuote({ key: quoteKey, q: d.ok ? { ok: true, shippingPaise: Number(d.shippingPaise), codFeePaise: method === "cod" && Number.isFinite(Number(d.codFeePaise)) ? Number(d.codFeePaise) : null, codAvailable: d.codAvailable !== false, etaDays: typeof d.etaDays === "number" ? d.etaDays : null } : { ok: false, error: String(d.error || "We can't deliver to this pincode.") } });
       } catch { /* offline or server busy: the local estimate stays */ }
     }, 350);
     return () => { stale = true; clearTimeout(timer); };
@@ -172,9 +172,12 @@ export default function CheckoutPage() {
     // Delivery depends on the delivery address (null = no address chosen yet; the server recomputes the real amount from the address).
     const pieces = items.reduce((s, i) => s + i.quantity, 0);
     const shipping: number | null = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : shipTo ? (sq && sq.ok ? sq.shippingPaise : shippingFeePaise({ subtotalPaise: subtotal, quantity: pieces, to: shipTo })) : null;
-    const codFee = codFeeFor(subtotal - discount + (shipping ?? 0));
+    // The COD fee the server will really charge (ShipMaxx's COD surcharge + cushion, never below the rate-card fee). Until the server has answered for COD, the rate-card fee is shown: it is the minimum, so the real fee is never lower.
+    const localCodFee = codFeeFor(subtotal - discount + (shipping ?? 0));
+    const codFee = method === "cod" && sq && sq.ok && sq.codFeePaise !== null ? Math.max(sq.codFeePaise, localCodFee) : localCodFee;
+    const codFeeIsMinimum = !(method === "cod" && sq && sq.ok && sq.codFeePaise !== null);
     const cod = method === "cod" ? codFee : 0;
-    return { subtotal, discount, shipping, codFee, cod, total: subtotal - discount + (shipping ?? 0) + cod };
+    return { subtotal, discount, shipping, codFee, codFeeIsMinimum, cod, total: subtotal - discount + (shipping ?? 0) + cod };
   }, [items, couponCode, method, shipTo, sq]);
   const codAllowed = t.subtotal - t.discount + (t.shipping ?? 0) + t.codFee <= COD_MAX_LIMIT;
   useEffect(() => { if (!codAllowed && method === "cod" && online) setMethod("razorpay"); }, [codAllowed, method, online]);
@@ -452,7 +455,7 @@ export default function CheckoutPage() {
                 <div className="co-pay" role="radiogroup" aria-label="Payment method">
                   <label className={`co-addr ${method === "cod" ? "on" : ""} ${!codAllowed ? "off" : ""}`}>
                     <input type="radio" name="pay" checked={method === "cod"} disabled={!codAllowed || placing} onChange={() => setMethod("cod")} />
-                    <div><b>Cash on Delivery</b><p>{codAllowed ? `Pay in cash when your order arrives. ${fmt(t.codFee)} handling fee.` : `Not available above ${fmt(COD_MAX_LIMIT)}.`}</p></div>
+                    <div><b>Cash on Delivery</b><p>{codAllowed ? `Pay in cash when your order arrives. ${t.codFeeIsMinimum ? `Handling fee from ${fmt(t.codFee)}, shown exactly once you choose COD.` : `${fmt(t.codFee)} handling fee.`}` : `Not available above ${fmt(COD_MAX_LIMIT)}.`}</p></div>
                   </label>
                   <label className={`co-addr ${method === "razorpay" ? "on" : ""} ${!online ? "off" : ""}`}>
                     <input type="radio" name="pay" checked={method === "razorpay"} disabled={!online || placing} onChange={() => setMethod("razorpay")} />

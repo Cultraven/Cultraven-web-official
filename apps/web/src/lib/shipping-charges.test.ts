@@ -33,6 +33,14 @@ describe("the charges", () => {
   });
 });
 
+describe("the checkout screen shows what the server will charge", () => {
+  it("takes the COD fee from the server answer (not only the local rate-card formula), so the total on screen equals the order total", () => {
+    const page = read("src/app/(checkout)/checkout/page.tsx");
+    expect(page).toMatch(/codFeePaise/);
+    expect(page).toMatch(/Math\.max\(sq\.codFeePaise, localCodFee\)/);
+  });
+});
+
 describe("no text still quotes the old charges", () => {
   const stale = [/₹\s?99(?!\d)/, /₹\s?49(?!\d)\s*(COD|cod)/]; // old charges (the free-delivery line is ₹1,999 now, so that figure is no longer 'stale')
   const files = [...walk(path.join(web, "src")).filter((f) => /\.(tsx?|json)$/.test(f) && !/\.test\./.test(f)), path.join(web, "scripts/seed-cms.mjs")];
